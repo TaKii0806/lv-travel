@@ -447,6 +447,7 @@ export function renderTourDetailView(container, tour, { preview = false } = {}) 
     drawReviewList();
   }
 
-  root.append(headBlock, heroGrid, subnav, highlights, itinerarySection, departuresSection, transparencySection, reviewsSection);
+  const nodes = [headBlock, heroGrid, subnav, highlights, itinerarySection, departuresSection, transparencySection, reviewsSection].filter(Boolean);
+  root.append(...nodes);
   container.appendChild(root);
 }

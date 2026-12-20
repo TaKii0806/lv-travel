@@ -505,14 +505,14 @@
     color: var(--ink-900);
     font-weight: 700;
     text-align: start;
-    padding: 0.75rem 0.9rem;
+    padding: 0.65rem 0.7rem;
     border-block-end: 1px solid var(--border-strong);
     white-space: nowrap;
   }
 
   .data-table tbody th,
   .data-table tbody td {
-    padding: 0.85rem 0.9rem;
+    padding: 0.7rem 0.7rem;
     border-block-end: 1px solid var(--border-default);
     vertical-align: middle;
   }
@@ -538,12 +538,17 @@
 
   @container (width < 620px) {
     .data-table,
+    .data-table caption,
     .data-table thead,
     .data-table tbody,
     .data-table tr,
     .data-table th,
     .data-table td {
       display: block;
+    }
+
+    .data-table caption {
+      inline-size: 100%;
     }
 
     .data-table thead {
@@ -856,7 +861,8 @@
     }
   }
 
-  dialog[open] {
+  dialog[open],
+  dialog:is(:popover-open, .\:popover-open) {
     opacity: 1;
     transform: translateY(0) scale(1);
     @starting-style {
@@ -865,7 +871,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    dialog[open] {
+    dialog[open],
+    dialog:is(:popover-open, .\:popover-open) {
       @starting-style {
         transform: translateY(10px) scale(0.98);
       }
@@ -876,11 +883,15 @@
     overscroll-behavior: contain;
   }
 
-  dialog::backdrop {
+  dialog:modal::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
     background: rgb(20 34 38 / 0.52);
     backdrop-filter: blur(2px);
+  }
+
+  .demo-panel::backdrop {
+    display: none;
   }
 
   dialog.dialog-wide {
@@ -1026,6 +1037,8 @@
   .demo-panel:is(:popover-open, .\:popover-open) {
     display: grid;
     gap: var(--space-3);
+    opacity: 1;
+    transform: none;
   }
 
   .demo-panel-head {
@@ -1072,6 +1085,11 @@
     background: var(--color-primary-soft);
     border-color: var(--color-primary);
     color: var(--teal-900);
+  }
+
+  .reply-form {
+    display: grid;
+    gap: 0.5rem;
   }
 
   /* ================= EMPTY STATE ================= */

@@ -57,7 +57,7 @@ function render() {
   const all = getAllReviewsForAdmin();
   const pendingCount = all.filter((r) => r.trang_thai === 'CONG_KHAI' && !r.phan_hoi).length;
 
-  root.append(
+  root.append(...[
     el('div', { className: 'section-head', style: { 'margin-block-end': '0' } }, [
       el('div', {}, [
         el('h1', { text: 'Đánh giá & Phản hồi khách hàng (UC04)' }),
@@ -90,7 +90,7 @@ function render() {
         ...[5, 4, 3, 2, 1].map((s) => el('option', { value: String(s), selected: filterStar === String(s), text: `${s} sao` })),
       ]),
     ]),
-  );
+  ].filter(Boolean));
 
   let items = all;
   if (filterMode === 'UNREPLIED') items = items.filter((r) => r.trang_thai === 'CONG_KHAI' && !r.phan_hoi);
@@ -104,7 +104,7 @@ function render() {
 
   for (const r of items) {
     const replyBox = el('form', {
-      style: { display: 'grid', gap: '0.5rem' },
+      className: 'reply-form',
       onSubmit: (e) => {
         e.preventDefault();
         const ta = replyBox.querySelector('textarea');

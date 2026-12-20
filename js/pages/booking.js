@@ -550,7 +550,7 @@ function render() {
         ])
       : null;
 
-    leftCol.append(
+    leftCol.append(...[
       el('h2', { tabindex: '-1', id: 'step-heading', text: `Bước 2: Thông tin ${totalGuests} hành khách & phụ thu (BB07)` }),
       el('p', { className: 'text-sm text-muted', text: 'Gợi ý: Có thể bấm nút bên dưới để điền nhanh dữ liệu gia đình chị Lan (Chương 5.3).' }),
       el('div', {}, [
@@ -618,7 +618,7 @@ function render() {
           },
         }),
       ]),
-    );
+    ].filter(Boolean));
   }
 
   // STEP 3: Review total cost & terms

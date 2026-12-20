@@ -245,12 +245,17 @@
     color: #fff;
     display: grid;
     place-items: center;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
+    flex: none;
   }
 
   .user-avatar.admin {
     background: var(--coral-600);
+    inline-size: auto;
+    min-inline-size: 1.75rem;
+    padding-inline: 0.45rem;
+    border-radius: var(--radius-pill);
   }
 
   /* ================= FOOTER ================= */

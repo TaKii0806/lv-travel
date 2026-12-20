@@ -687,7 +687,8 @@ function render() {
 
   const formCol = el('div', { style: { display: 'grid', gap: 'var(--space-5)' } }, [secBasic, secItinerary, secMedia, secTerms, secDepartures]);
 
-  root.append(actionBar, alertEl, el('div', { className: 'editor-grid' }, [formCol, checklistMount]));
+  const nodes = [actionBar, alertEl, el('div', { className: 'editor-grid' }, [formCol, checklistMount])].filter(Boolean);
+  root.append(...nodes);
 }
 
 render();
