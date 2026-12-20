@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý nội dung tour (UC05) — LV Travel</title>
+  <link rel="stylesheet" href="../css/layers.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="admin-layout">
+    <aside id="admin-sidebar"></aside>
+    <div class="admin-main" id="admin-tours-root"></div>
+  </main>
+
+  <dialog id="delete-block-dialog" closedby="any" aria-labelledby="delete-block-title">
+    <div class="dialog-head">
+      <h1 id="delete-block-title">Không thể xóa tour đã có đơn đặt (S-4.1a)</h1>
+      <button type="button" class="dialog-close" id="close-delete-block" aria-label="Đóng">
+        <span class="svg-icon" style="--icon-img: var(--icon-x); --icon-size: 1.1rem;" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p id="delete-block-message" class="text-sm"></p>
+      <p class="text-sm text-muted">
+        Tour sau khi chuyển sang trạng thái <strong>"Đã ẩn"</strong> sẽ không còn xuất hiện trên kết quả tìm kiếm của khách, nhưng dữ liệu đơn đặt và đánh giá lịch sử vẫn được bảo toàn.
+      </p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" id="cancel-delete-block">Đóng</button>
+      <button type="button" class="btn btn-primary" id="hide-instead-btn">Chuyển sang "Đã ẩn"</button>
+    </div>
+  </dialog>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="../js/pages/admin-tours.js"></script>
+</body>
+</html>

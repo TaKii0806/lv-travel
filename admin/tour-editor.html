@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biên soạn nội dung tour (UC05) — LV Travel</title>
+  <link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../css/layers.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="admin-layout">
+    <aside id="admin-sidebar"></aside>
+    <div class="admin-main" id="editor-root"></div>
+  </main>
+
+  <dialog id="preview-tour-dialog" class="dialog-wide" closedby="any" aria-labelledby="preview-dialog-title">
+    <div class="dialog-head">
+      <h1 id="preview-dialog-title">Xem trước trang tour như khách sẽ thấy (S-1.5)</h1>
+      <button type="button" class="dialog-close" id="close-preview-dialog" aria-label="Đóng bản xem trước">
+        <span class="svg-icon" style="--icon-img: var(--icon-x); --icon-size: 1.1rem;" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="dialog-body" id="preview-dialog-body"></div>
+  </dialog>
+
+  <div id="site-footer"></div>
+
+  <script src="../assets/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="../js/pages/admin-tour-editor.js"></script>
+</body>
+</html>
