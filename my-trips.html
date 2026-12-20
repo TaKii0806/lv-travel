@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chuyến đi của tôi &amp; Đánh giá tour — LV Travel</title>
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container section-tight">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="index.html">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Chuyến đi của tôi (UC04)</span>
+    </nav>
+
+    <div class="section-head">
+      <div>
+        <h1>Chuyến đi của tôi</h1>
+        <p class="text-sm text-muted mt-2">
+          Theo dõi trạng thái đơn đặt tour (máy trạng thái Hình 6.1), thanh toán tiếp trong 24 giờ và đánh giá chuyến đi đã hoàn thành.
+        </p>
+      </div>
+      <a href="tours.html" class="btn btn-outline btn-sm">Tìm thêm tour mới</a>
+    </div>
+
+    <div id="trips-root"></div>
+  </main>
+
+  <dialog id="review-dialog" closedby="none" aria-labelledby="review-dialog-title">
+    <div class="dialog-head">
+      <h1 id="review-dialog-title">Đánh giá chuyến đi (UC04)</h1>
+      <button type="button" class="dialog-close" id="close-review-dialog" aria-label="Đóng biểu mẫu đánh giá">
+        <span class="svg-icon" style="--icon-img: var(--icon-x); --icon-size: 1.1rem;" aria-hidden="true"></span>
+      </button>
+    </div>
+    <form id="review-form" novalidate>
+      <div class="dialog-body">
+        <div id="review-order-info" class="banner banner-info"></div>
+        <div id="review-error" class="banner banner-danger" role="alert" hidden></div>
+
+        <fieldset style="border: 0; display: grid; gap: 0.4rem;">
+          <legend class="font-bold text-sm">Điểm đánh giá tổng thể (1–5 sao) <span class="required-mark">*</span></legend>
+          <div class="star-picker" id="stars-overall"></div>
+        </fieldset>
+
+        <div class="form-grid-2">
+          <fieldset style="border: 0; display: grid; gap: 0.25rem;">
+            <legend class="font-semibold text-xs">Hướng dẫn viên <span class="required-mark">*</span></legend>
+            <div class="star-picker star-picker-compact" id="stars-hdv"></div>
+          </fieldset>
+          <fieldset style="border: 0; display: grid; gap: 0.25rem;">
+            <legend class="font-semibold text-xs">Lưu trú / Khách sạn <span class="required-mark">*</span></legend>
+            <div class="star-picker star-picker-compact" id="stars-luu-tru"></div>
+          </fieldset>
+          <fieldset style="border: 0; display: grid; gap: 0.25rem;">
+            <legend class="font-semibold text-xs">Ăn uống <span class="required-mark">*</span></legend>
+            <div class="star-picker star-picker-compact" id="stars-an-uong"></div>
+          </fieldset>
+          <fieldset style="border: 0; display: grid; gap: 0.25rem;">
+            <legend class="font-semibold text-xs">Lịch trình đúng như mô tả <span class="required-mark">*</span></legend>
+            <div class="star-picker star-picker-compact" id="stars-lich-trinh"></div>
+          </fieldset>
+        </div>
+
+        <div class="field">
+          <label for="review-comment">Nhận xét chi tiết <span class="required-mark">*</span></label>
+          <span class="hint">Tối thiểu 20 ký tự (BB10). Đánh giá sẽ hiển thị công khai kèm nhãn "Đã đi tour".</span>
+          <textarea id="review-comment" name="nhan_xet" minlength="20" required placeholder="Chia sẻ trải nghiệm thực tế của bạn về chuyến đi..."></textarea>
+          <span id="review-char-count" class="text-xs text-muted tabular-nums">0 / 20 ký tự tối thiểu</span>
+        </div>
+
+        <div class="field">
+          <label for="review-photos-input">Đính kèm ảnh thực tế (tùy chọn, tối đa 5 ảnh)</label>
+          <span class="hint">Chỉ hỗ trợ định dạng JPG, PNG, WebP (≤ 5MB/ảnh — ngoại lệ 5a).</span>
+          <input type="file" id="review-photos-input" accept="image/jpeg,image/png,image/webp" multiple>
+          <div id="review-photos-preview" class="review-photos mt-2"></div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" id="cancel-review-btn">Hủy</button>
+        <button type="submit" class="btn btn-accent">Gửi đánh giá công khai</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/pages/my-trips.js"></script>
+</body>
+</html>

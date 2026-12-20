@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh giá &amp; Phản hồi (Quản trị) — LV Travel</title>
+  <link rel="stylesheet" href="../css/layers.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="admin-layout">
+    <aside id="admin-sidebar"></aside>
+    <div class="admin-main" id="reviews-admin-root"></div>
+  </main>
+
+  <dialog id="hide-review-dialog" closedby="none" aria-labelledby="hide-review-title">
+    <div class="dialog-head">
+      <h1 id="hide-review-title">Ẩn đánh giá vi phạm (UC04 S-2)</h1>
+      <button type="button" class="dialog-close" id="close-hide-dialog" aria-label="Đóng">
+        <span class="svg-icon" style="--icon-img: var(--icon-x); --icon-size: 1.1rem;" aria-hidden="true"></span>
+      </button>
+    </div>
+    <form id="hide-review-form" novalidate>
+      <div class="dialog-body">
+        <p class="text-sm text-muted">
+          Đánh giá bị ẩn sẽ được lưu lại lý do, gửi thông báo tới khách hàng và <strong>tính lại ngay điểm trung bình của tour</strong>.
+        </p>
+        <div id="hide-error" class="banner banner-danger" role="alert" hidden></div>
+        <div class="field">
+          <label for="hide-reason">Lý do ẩn đánh giá <span class="required-mark">*</span></label>
+          <span class="hint">Bắt buộc nhập (vd: chứa spam, quảng cáo trái phép hoặc ngôn từ xúc phạm).</span>
+          <textarea id="hide-reason" required placeholder="Nhập lý do vi phạm..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" id="cancel-hide-btn">Hủy</button>
+        <button type="submit" class="btn btn-danger">Xác nhận ẩn đánh giá</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="../js/pages/admin-reviews.js"></script>
+</body>
+</html>
