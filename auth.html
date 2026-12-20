@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập &amp; Đăng ký — LV Travel</title>
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="auth-wrap">
+    <div style="text-align: center;">
+      <h1>Tài khoản LV Travel</h1>
+      <p class="text-sm text-muted mt-2">
+        Đăng nhập để đặt tour, theo dõi chuyến đi, gửi đánh giá hoặc truy cập phân hệ quản trị.
+      </p>
+    </div>
+
+    <div class="card card-pad">
+      <div class="tablist mb-4" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
+        <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login">Đăng nhập</button>
+        <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register">Đăng ký khách hàng</button>
+      </div>
+
+      <div id="auth-alert" class="mb-4" hidden></div>
+
+      <section id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+        <form id="login-form" style="display: grid; gap: var(--space-4);" novalidate>
+          <div class="field">
+            <label for="login-email">Email <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="login-email-hint" class="hint">Định dạng: ten@example.com</span>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              required
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="login-email-hint"
+              data-error="login-email-error"
+            >
+            <div id="login-email-error" class="error-msg">Lỗi: Vui lòng nhập email hợp lệ.</div>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Mật khẩu <span class="required-mark" aria-hidden="true">*</span></label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                required
+                autocomplete="current-password"
+                data-error="login-password-error"
+              >
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-login-pw" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
+            </div>
+            <div id="login-password-error" class="error-msg">Lỗi: Vui lòng nhập mật khẩu.</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-full">Đăng nhập</button>
+        </form>
+      </section>
+
+      <section id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+        <form id="register-form" style="display: grid; gap: var(--space-4);" novalidate>
+          <div class="field">
+            <label for="reg-name">Họ và tên <span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" id="reg-name" name="ho_ten" required autocomplete="name" data-error="reg-name-error">
+            <div id="reg-name-error" class="error-msg">Lỗi: Vui lòng nhập họ và tên.</div>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">Email đăng nhập <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="reg-email-hint" class="hint">Email không được trùng với tài khoản đã có (BB12).</span>
+            <input
+              type="email"
+              id="reg-email"
+              name="email"
+              required
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="reg-email-hint"
+              data-error="reg-email-error"
+            >
+            <div id="reg-email-error" class="error-msg">Lỗi: Nhập email đúng định dạng ten@example.com.</div>
+          </div>
+
+          <div class="field">
+            <label for="reg-phone">Số điện thoại <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="reg-phone-hint" class="hint">Nhập 10–11 chữ số, ví dụ: 0912345678</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="reg-phone"
+              name="so_dien_thoai"
+              required
+              pattern="[0-9 ]{9,14}"
+              autocomplete="tel"
+              aria-describedby="reg-phone-hint"
+              data-error="reg-phone-error"
+            >
+            <div id="reg-phone-error" class="error-msg">Lỗi: Số điện thoại cần gồm 9–11 chữ số.</div>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">Mật khẩu mới <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="reg-pw-hint" class="hint">Tối thiểu 6 ký tự.</span>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="reg-password"
+                name="mat_khau"
+                required
+                minlength="6"
+                autocomplete="new-password"
+                aria-describedby="reg-pw-hint"
+                data-error="reg-pw-error"
+              >
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-reg-pw" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
+            </div>
+            <div id="reg-pw-error" class="error-msg">Lỗi: Mật khẩu cần ít nhất 6 ký tự.</div>
+          </div>
+
+          <button type="submit" class="btn btn-accent btn-lg w-full">Tạo tài khoản khách hàng</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="card card-pad" style="background: var(--surface-warm);">
+      <h2 style="font-size: 0.95rem;">Đăng nhập nhanh tài khoản Demo (Chương 5)</h2>
+      <p class="text-xs text-muted mt-2 mb-4">Dành cho buổi thuyết trình để chuyển nhanh giữa 2 tác nhân:</p>
+      <div class="form-grid-2">
+        <button type="button" id="demo-login-customer" class="btn btn-outline btn-sm">
+          Chị Lan (Khách hàng)
+        </button>
+        <button type="button" id="demo-login-staff" class="btn btn-secondary btn-sm">
+          Anh Minh (NV03 – Quản trị)
+        </button>
+      </div>
+      <p class="text-xs text-muted mt-3">
+        Khách: <code>lan.nguyen@gmail.com / 123456</code> · Nhân viên: <code>minh.lv@lvtravel.vn / admin123</code>
+      </p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/pages/auth.js"></script>
+</body>
+</html>
