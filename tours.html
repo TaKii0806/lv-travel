@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm kiếm &amp; lọc tour — LV Travel</title>
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content">
+    <section class="tours-header-band">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Đường dẫn">
+          <a href="index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Tìm kiếm &amp; lọc tour</span>
+        </nav>
+        <h1 class="mb-4">Tìm kiếm tour du lịch (UC01)</h1>
+        <search aria-label="Tìm kiếm tour theo điểm đến và ngày khởi hành">
+          <form id="search-form" class="search-bar" action="tours.html" method="get">
+            <div class="field">
+              <label for="search-q">Điểm đến hoặc từ khóa</label>
+              <input
+                type="search"
+                id="search-q"
+                name="q"
+                list="tour-destinations"
+                placeholder="Nhập điểm đến (vd: Đà Nẵng, Sa Pa...)"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+              >
+              <datalist id="tour-destinations"></datalist>
+            </div>
+            <div class="field">
+              <label for="search-date">Ngày khởi hành dự kiến (không bắt buộc)</label>
+              <input type="date" id="search-date" name="date">
+            </div>
+            <button type="submit" class="btn btn-accent btn-lg">Tìm tour</button>
+          </form>
+        </search>
+      </div>
+    </section>
+
+    <div class="container tours-layout">
+      <aside id="filter-panel" class="filter-panel" aria-label="Bộ lọc kết quả (S-1)">
+        <div class="flex items-center justify-between">
+          <h2 style="font-size: 1.1rem;">Bộ lọc kết quả</h2>
+          <button type="button" id="reset-filters-btn" class="btn btn-ghost btn-sm">Xóa tất cả</button>
+        </div>
+
+        <fieldset class="filter-group">
+          <legend>Khoảng giá người lớn</legend>
+          <label class="check-label"><input type="radio" name="priceCap" value=""> Tất cả mức giá</label>
+          <label class="check-label"><input type="radio" name="priceCap" value="6000000"> Tối đa 6.000.000đ</label>
+          <label class="check-label"><input type="radio" name="priceCap" value="10000000"> Tối đa 10.000.000đ</label>
+          <div class="field mt-2">
+            <label for="custom-max-price" class="text-xs">Hoặc nhập mức trần (VND)</label>
+            <input type="number" id="custom-max-price" min="0" step="100000" placeholder="vd: 6000000">
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Số ngày</legend>
+          <label class="check-label"><input type="checkbox" name="days" value="1-3"> 1 – 3 ngày</label>
+          <label class="check-label"><input type="checkbox" name="days" value="4-5"> 4 – 5 ngày</label>
+          <label class="check-label"><input type="checkbox" name="days" value="6+"> Từ 6 ngày trở lên</label>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Loại tour</legend>
+          <label class="check-label"><input type="checkbox" name="type" value="Biển"> Biển</label>
+          <label class="check-label"><input type="checkbox" name="type" value="Biển đảo"> Biển đảo</label>
+          <label class="check-label"><input type="checkbox" name="type" value="Núi"> Núi</label>
+          <label class="check-label"><input type="checkbox" name="type" value="Văn hóa"> Văn hóa</label>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Phương tiện di chuyển</legend>
+          <label class="check-label"><input type="checkbox" name="vehicle" value="Máy bay"> Máy bay</label>
+          <label class="check-label"><input type="checkbox" name="vehicle" value="Ô tô"> Ô tô</label>
+          <label class="check-label"><input type="checkbox" name="vehicle" value="Xe giường nằm"> Xe giường nằm</label>
+        </fieldset>
+
+        <button type="button" id="apply-filters-btn" class="btn btn-primary w-full">Áp dụng bộ lọc</button>
+      </aside>
+
+      <section aria-label="Danh sách tour kết quả">
+        <div class="results-toolbar">
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="mobile-filter-toggle" class="btn btn-secondary btn-sm mobile-filter-toggle" aria-expanded="false" aria-controls="filter-panel">
+              <span class="svg-icon" style="--icon-img: var(--icon-sliders);" aria-hidden="true"></span>
+              <span>Bộ lọc</span>
+            </button>
+            <p id="results-count" class="text-sm font-semibold" aria-live="polite"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="sort-select" class="text-sm font-semibold">Sắp xếp:</label>
+            <select id="sort-select" style="inline-size: auto; min-block-size: 42px;">
+              <option value="nearest">Ngày khởi hành gần nhất</option>
+              <option value="price_asc">Giá tăng dần</option>
+              <option value="price_desc">Giá giảm dần</option>
+              <option value="rating_desc">Điểm đánh giá cao nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="active-chips" class="chip-row" hidden></div>
+
+        <div id="results-grid" class="tour-grid"></div>
+
+        <div id="empty-results" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/pages/tours.js"></script>
+</body>
+</html>

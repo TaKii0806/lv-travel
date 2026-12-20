@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LV Travel — Tour du lịch nội dung đa dạng &amp; giá minh bạch</title>
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content">
+    <section class="hero" aria-label="Giới thiệu LV Travel">
+      <img
+        class="hero-bg"
+        src="assets/media/hero-danang.webp"
+        alt="Toàn cảnh bình minh trên sông Hàn và Cầu Rồng, Đà Nẵng"
+        width="1400"
+        height="780"
+        fetchpriority="high"
+      >
+      <div class="container hero-inner">
+        <span class="hero-eyebrow">Minh bạch chi phí · Lịch trình chi tiết</span>
+        <h1>Xem đủ hành trình, biết rõ từng đồng trước khi đặt tour.</h1>
+        <p class="hero-lead">
+          Khám phá các tour du lịch Việt Nam với thư viện ảnh/video, bản đồ hành trình theo tọa độ,
+          bảng giá trọn gói theo 3 đối tượng và đánh giá xác thực từ khách hàng đã đi tour.
+        </p>
+      </div>
+    </section>
+
+    <div class="container hero-search-wrap">
+      <search aria-label="Tìm kiếm tour nhanh">
+        <form id="home-search-form" class="search-bar" action="tours.html" method="get">
+          <div class="field">
+            <label for="home-q">Điểm đến hoặc từ khóa</label>
+            <input
+              type="search"
+              id="home-q"
+              name="q"
+              list="home-destinations"
+              placeholder="Ví dụ: Đà Nẵng, Sa Pa, Phú Quốc..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+            <datalist id="home-destinations"></datalist>
+          </div>
+          <div class="field">
+            <label for="home-date">Ngày khởi hành dự kiến</label>
+            <input type="date" id="home-date" name="date" value="2026-11-20">
+          </div>
+          <button type="submit" class="btn btn-accent btn-lg">
+            <span class="svg-icon" style="--icon-img: var(--icon-search); --icon-size: 1.1em;" aria-hidden="true"></span>
+            <span>Tìm tour</span>
+          </button>
+        </form>
+      </search>
+    </div>
+
+    <section class="section" aria-labelledby="pillars-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Hai giá trị cốt lõi</span>
+            <h2 id="pillars-title">Vì sao chọn đặt tour tại LV Travel?</h2>
+          </div>
+        </div>
+        <div class="pillar-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <span class="svg-icon" style="--icon-img: var(--icon-map); --icon-size: 1.35rem;"></span>
+            </div>
+            <h3>Nội dung đa dạng &amp; trực quan</h3>
+            <p class="text-sm text-muted">
+              Lịch trình chi tiết từng ngày (điểm tham quan, bữa ăn, nơi lưu trú), thư viện ảnh/video và bản đồ hành trình theo tọa độ thật.
+            </p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <span class="svg-icon" style="--icon-img: var(--icon-shield); --icon-size: 1.35rem;"></span>
+            </div>
+            <h3>Bảng giá trọn gói minh bạch</h3>
+            <p class="text-sm text-muted">
+              Công khai giá Người lớn, Trẻ em, Em bé đã gồm thuế &amp; phí bắt buộc; tách bạch dịch vụ bao gồm, không bao gồm và phụ thu.
+            </p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <span class="svg-icon" style="--icon-img: var(--icon-users); --icon-size: 1.35rem;"></span>
+            </div>
+            <h3>Chỗ trống thời gian thực</h3>
+            <p class="text-sm text-muted">
+              Biết ngay số chỗ còn mở bán hay đã hết chỗ của từng đợt khởi hành mà không cần nhắn tin hỏi lặp lại.
+            </p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <span class="svg-icon" style="--icon-img: var(--icon-star); --icon-size: 1.35rem;"></span>
+            </div>
+            <h3>Đánh giá "Đã đi tour"</h3>
+            <p class="text-sm text-muted">
+              Mọi đánh giá đều xuất phát từ đơn đặt đã hoàn thành (mỗi đơn tối đa 1 lượt), giữ nguyên nội dung gốc và có phản hồi công khai.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="background: var(--surface-warm); border-block: 1px solid var(--border-default);" aria-labelledby="featured-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Lịch khởi hành đang mở</span>
+            <h2 id="featured-title">Các tour nổi bật</h2>
+          </div>
+          <a href="tours.html" class="btn btn-outline btn-sm">Xem tất cả tour</a>
+        </div>
+        <div id="featured-tours" class="tour-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="dest-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Khám phá Việt Nam</span>
+            <h2 id="dest-title">Điểm đến phổ biến</h2>
+          </div>
+        </div>
+        <div id="popular-destinations" class="dest-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>
