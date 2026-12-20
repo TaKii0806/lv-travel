@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết tour — LV Travel</title>
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container section-tight">
+    <nav class="breadcrumb" aria-label="Đường dẫn">
+      <a href="index.html">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <a href="tours.html">Tìm tour</a>
+      <span aria-hidden="true">/</span>
+      <span id="detail-crumb-current" aria-current="page">Chi tiết tour</span>
+    </nav>
+
+    <div id="tour-detail-root"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/pages/tour-detail.js"></script>
+</body>
+</html>
