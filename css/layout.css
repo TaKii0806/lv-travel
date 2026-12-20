@@ -306,6 +306,7 @@
     justify-content: space-between;
     gap: var(--space-3);
     padding-block-start: var(--space-5);
+    padding-inline-end: 3.25rem;
     font-size: var(--text-xs);
     color: #b7d2d6;
   }

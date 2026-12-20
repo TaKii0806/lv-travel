@@ -17,7 +17,7 @@ export function renderTourDetailView(container, tour, { preview = false } = {}) 
       el('div', { className: 'banner banner-warn mb-6', role: 'status' }, [
         icon('eye', '1.2em'),
         el('div', {}, [
-          el('strong', { text: 'Chế độ xem trước (UC05 S-1.5): ' }),
+          el('strong', { text: 'Chế độ xem trước: ' }),
           'Đây là giao diện chính xác khách hàng sẽ nhìn thấy. Tour chưa công khai sẽ chưa hiển thị trên kết quả tìm kiếm.',
         ]),
       ]),
@@ -171,7 +171,7 @@ export function renderTourDetailView(container, tour, { preview = false } = {}) 
   const itinerarySection = el('section', { id: 'itinerary', className: 'section-tight' }, [
     el('div', { className: 'section-head' }, [
       el('div', {}, [
-        el('span', { className: 'section-kicker', text: 'Nội dung đa dạng' }),
+        el('span', { className: 'section-kicker', text: 'Hành trình chi tiết' }),
         el('h2', { text: 'Lịch trình chi tiết & Bản đồ hành trình' }),
       ]),
       (tour.lich_trinh || []).length > 0 ? toggleAllBtn : null,

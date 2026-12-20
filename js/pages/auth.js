@@ -1,5 +1,5 @@
 import { mountShell } from '../components/shell.js';
-import { login, registerCustomer, switchRoleDemo } from '../store/lv-store.js';
+import { login, registerCustomer } from '../store/lv-store.js';
 import { el, clear, icon } from '../utils/dom.js';
 import { setFieldError, focusFirstInvalid } from '../utils/validation.js';
 import { showToast } from '../components/toast.js';
@@ -37,6 +37,10 @@ function selectTab(which) {
 
 tabLogin.addEventListener('click', () => selectTab('login'));
 tabRegister.addEventListener('click', () => selectTab('register'));
+
+if (params.get('tab') === 'register') {
+  selectTab('register');
+}
 
 function bindPwToggle(btnId, inputId) {
   const btn = document.getElementById(btnId);
@@ -114,16 +118,4 @@ document.getElementById('register-form').addEventListener('submit', (e) => {
   }
   showToast('Đăng ký thành công!', 'ok');
   redirectAfterAuth('CUSTOMER');
-});
-
-document.getElementById('demo-login-customer').addEventListener('click', () => {
-  switchRoleDemo('CUSTOMER');
-  showToast('Đã đăng nhập tài khoản Chị Lan (Khách hàng).', 'ok');
-  redirectAfterAuth('CUSTOMER');
-});
-
-document.getElementById('demo-login-staff').addEventListener('click', () => {
-  switchRoleDemo('STAFF');
-  showToast('Đã đăng nhập tài khoản Anh Minh (NV03).', 'ok');
-  redirectAfterAuth('STAFF');
 });

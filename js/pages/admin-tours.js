@@ -44,11 +44,22 @@ function render() {
   const session = getSession();
   if (session.role !== 'STAFF') {
     const ret = encodeURIComponent(window.location.href);
+    const isGuest = session.role === 'GUEST';
     root.append(
       el('div', { className: 'empty-state' }, [
-        el('strong', { text: 'Vui lòng đăng nhập tài khoản Nhân viên điều hành (NV03)' }),
-        el('p', { text: 'Phân hệ quản trị nội dung tour yêu cầu quyền nhân viên điều hành. Bạn có thể chuyển nhanh sang Anh Minh (NV03) bằng nút Demo Switcher ở góc dưới bên phải.' }),
-        el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập quản trị' }),
+        el('strong', {
+          text: isGuest
+            ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ'
+            : 'Tài khoản hiện tại không có quyền truy cập dịch vụ này',
+        }),
+        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } },
+          isGuest
+            ? [el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập' })]
+            : [
+                el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Chuyển tài khoản' }),
+                el('a', { href: '../index.html', className: 'btn btn-outline', text: 'Về trang chủ' }),
+              ],
+        ),
       ]),
     );
     return;
@@ -144,7 +155,7 @@ function render() {
   root.append(
     el('div', { className: 'section-head', style: { 'margin-block-end': '0' } }, [
       el('div', {}, [
-        el('h1', { text: 'Quản lý nội dung tour (UC05)' }),
+        el('h1', { text: 'Quản lý nội dung tour' }),
         el('p', { className: 'text-sm text-muted mt-2', text: 'Thêm mới, cập nhật lịch trình, hình ảnh/video, bảng giá, đợt khởi hành và ẩn/hiện tour.' }),
       ]),
       el('a', { href: 'tour-editor.html', className: 'btn btn-accent btn-lg', text: '+ Thêm tour mới' }),

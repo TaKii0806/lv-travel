@@ -112,17 +112,17 @@ photosInput.addEventListener('change', () => {
   const files = [...(photosInput.files || [])];
   const allowed = ['image/jpeg', 'image/png', 'image/webp'];
   if (selectedPhotos.length + files.length > 5) {
-    showReviewError('Chỉ được đính kèm tối đa 5 ảnh thực tế (Ngoại lệ 5a).');
+    showReviewError('Chỉ được đính kèm tối đa 5 ảnh thực tế.');
     photosInput.value = '';
     return;
   }
   for (const file of files) {
     if (!allowed.includes(file.type)) {
-      showReviewError(`Tệp "${file.name}" sai định dạng. Chỉ chấp nhận JPG, PNG, WebP (Ngoại lệ 5a).`);
+      showReviewError(`Tệp "${file.name}" sai định dạng. Chỉ chấp nhận JPG, PNG, WebP.`);
       continue;
     }
     if (file.size > 5 * 1024 * 1024) {
-      showReviewError(`Tệp "${file.name}" vượt quá dung lượng tối đa 5MB (Ngoại lệ 5a).`);
+      showReviewError(`Tệp "${file.name}" vượt quá dung lượng tối đa 5MB.`);
       continue;
     }
     const reader = new FileReader();
@@ -180,11 +180,25 @@ function render() {
   const session = getSession();
   if (session.role !== 'CUSTOMER') {
     const ret = encodeURIComponent(window.location.href);
+    const isGuest = session.role === 'GUEST';
     root.append(
       el('div', { className: 'empty-state' }, [
-        el('strong', { text: 'Vui lòng đăng nhập tài khoản Khách hàng' }),
-        el('p', { text: 'Để xem danh sách chuyến đi đã đặt và gửi đánh giá tour (UC04), hãy đăng nhập bằng tài khoản khách hàng (vd: Chị Lan qua Demo Switcher).' }),
-        el('a', { href: `auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập ngay' }),
+        el('strong', {
+          text: isGuest
+            ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ'
+            : 'Tài khoản hiện tại không có quyền truy cập dịch vụ này',
+        }),
+        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } },
+          isGuest
+            ? [
+                el('a', { href: `auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập' }),
+                el('a', { href: `auth.html?tab=register&returnUrl=${ret}`, className: 'btn btn-outline', text: 'Đăng ký' }),
+              ]
+            : [
+                el('a', { href: `auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Chuyển tài khoản' }),
+                el('a', { href: 'index.html', className: 'btn btn-outline', text: 'Về trang chủ' }),
+              ],
+        ),
       ]),
     );
     return;
@@ -255,7 +269,7 @@ function render() {
     } else if (order.trang_thai === 'DA_THANH_TOAN') {
       actionsCol.append(
         el('span', { className: 'text-xs text-muted', text: 'Đánh giá mở sau khi hoàn thành' }),
-        el('button', { type: 'button', className: 'btn btn-secondary btn-sm', disabled: true, text: 'Chưa thể đánh giá (3a)' }),
+        el('button', { type: 'button', className: 'btn btn-secondary btn-sm', disabled: true, text: 'Chưa thể đánh giá' }),
       );
     } else if (order.trang_thai === 'DA_HUY' && order.tour) {
       actionsCol.append(
@@ -311,7 +325,7 @@ function render() {
         ]),
         el('p', { className: 'text-sm', text: r.nhan_xet }),
         r.trang_thai === 'DA_AN'
-          ? el('p', { className: 'text-xs text-danger font-semibold', text: `Lý do ẩn từ nhân viên điều hành (UC04 S-2): ${r.ly_do_an}` })
+          ? el('p', { className: 'text-xs text-danger font-semibold', text: `Lý do ẩn: ${r.ly_do_an}` })
           : null,
         r.phan_hoi
           ? el('div', { className: 'company-reply' }, [

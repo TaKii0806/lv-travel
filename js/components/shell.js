@@ -18,9 +18,12 @@ import { initFormValidation } from '../utils/validation.js';
 function isCurrent(targetPath) {
   const path = window.location.pathname.replaceAll('\\', '/');
   if (targetPath === 'index.html') {
-    return path.endsWith('/') || path.endsWith('/index.html');
+    return !path.includes('/admin/') && (path.endsWith('/') || path.endsWith('/index.html'));
   }
-  return path.endsWith(`/${targetPath}`) || path.endsWith(targetPath);
+  if (targetPath.includes('/')) {
+    return path.endsWith(`/${targetPath}`);
+  }
+  return !path.includes('/admin/') && (path.endsWith(`/${targetPath}`) || path === targetPath);
 }
 
 function buildHeader(prefix) {
@@ -75,15 +78,21 @@ function buildHeader(prefix) {
     const returnUrl = encodeURIComponent(window.location.href);
     accountWrap.append(
       el('a', {
+        href: `${prefix}auth.html?tab=register&returnUrl=${returnUrl}`,
+        className: 'btn btn-ghost btn-sm',
+        text: 'Đăng ký',
+      }),
+      el('a', {
         href: `${prefix}auth.html?returnUrl=${returnUrl}`,
         className: 'btn btn-primary btn-sm',
         text: 'Đăng nhập',
       }),
     );
   } else {
-    const initials = session.role === 'STAFF'
-      ? session.user.ma_nhan_vien
-      : (session.user.ho_ten || 'KH').split(' ').slice(-1)[0][0].toUpperCase();
+    const initials = (session.user.ho_ten || (session.role === 'STAFF' ? 'NV' : 'KH'))
+      .split(' ')
+      .slice(-1)[0][0]
+      .toUpperCase();
     accountWrap.append(
       el('span', { className: 'user-chip' }, [
         el('span', { className: `user-avatar ${session.role === 'STAFF' ? 'admin' : ''}`, 'aria-hidden': 'true', text: initials }),
@@ -159,7 +168,7 @@ function buildFooter(prefix) {
             el('li', {}, el('a', { href: `${prefix}index.html`, text: 'Trang chủ' })),
             el('li', {}, el('a', { href: `${prefix}tours.html`, text: 'Tìm kiếm & lọc tour' })),
             el('li', {}, el('a', { href: `${prefix}my-trips.html`, text: 'Chuyến đi của tôi' })),
-            el('li', {}, el('a', { href: `${prefix}admin/tours.html`, text: 'Phân hệ quản trị (NV03)' })),
+            el('li', {}, el('a', { href: `${prefix}admin/tours.html`, text: 'Dành cho nhân viên' })),
           ]),
         ]),
         el('div', {}, [
@@ -173,8 +182,8 @@ function buildFooter(prefix) {
         ]),
       ]),
       el('div', { className: 'footer-bottom' }, [
-        el('span', { text: '© 2026 LV Travel — Bài tập lớn Phân tích và thiết kế hệ thống (HUST · Lớp 172888)' }),
-        el('span', { text: 'Prototype HTML/CSS/JS thuần · Thanh toán mô phỏng' }),
+        el('span', { text: '© 2026 Công ty TNHH Du lịch LV Travel. Bảo lưu mọi quyền.' }),
+        el('span', { text: 'Dịch vụ lữ hành nội địa · Giá trọn gói minh bạch' }),
       ]),
     ]),
   ]);
@@ -190,7 +199,9 @@ function buildDemoSwitcher(prefix) {
     popovertarget: 'lv-demo-panel',
     popovertargetaction: 'toggle',
     'aria-controls': 'lv-demo-panel',
-  }, [icon('sliders', '1em'), el('span', { text: 'Demo Switcher' })]);
+    'aria-label': 'Mở công cụ hỗ trợ kiểm thử',
+    title: 'Công cụ demo',
+  }, [icon('sliders', '1rem')]);
 
   const panel = el('dialog', {
     id: 'lv-demo-panel',
@@ -252,7 +263,43 @@ function buildDemoSwitcher(prefix) {
     el('span', { className: 'text-xs', text: 'Chế độ bản đồ Offline (SVG tọa độ)' }),
   ]);
 
-  panel.append(
+  const quickFillButtons = [];
+  if (isCurrent('booking.html')) {
+    quickFillButtons.push(
+      el('button', {
+        type: 'button',
+        className: 'btn btn-outline btn-sm w-full',
+        text: 'Điền nhanh hành khách mẫu (2 NL + 1 TE)',
+        onClick: () => {
+          window.dispatchEvent(new CustomEvent('lv:demo-fill-booking'));
+          if (typeof panel.hidePopover === 'function') {
+            try { panel.hidePopover(); } catch { /* ignore */ }
+          } else {
+            panel.hidden = true;
+          }
+        },
+      }),
+    );
+  }
+  if (isCurrent('admin/tour-editor.html')) {
+    quickFillButtons.push(
+      el('button', {
+        type: 'button',
+        className: 'btn btn-outline btn-sm w-full',
+        text: 'Điền nhanh mẫu tour DN04',
+        onClick: () => {
+          window.dispatchEvent(new CustomEvent('lv:demo-fill-dn04'));
+          if (typeof panel.hidePopover === 'function') {
+            try { panel.hidePopover(); } catch { /* ignore */ }
+          } else {
+            panel.hidden = true;
+          }
+        },
+      }),
+    );
+  }
+
+  panel.append(...[
     el('div', { className: 'demo-panel-head' }, [
       el('h2', { id: 'demo-panel-title', text: 'Điều khiển Demo (PTTKHT)' }),
       closeBtn,
@@ -265,6 +312,12 @@ function buildDemoSwitcher(prefix) {
         roleBtn('STAFF', 'Anh Minh (NV03)', 'minh.lv@lvtravel.vn'),
       ]),
     ]),
+    quickFillButtons.length > 0
+      ? el('div', {}, [
+          el('div', { className: 'demo-section-label', text: 'Tiện ích trang hiện tại' }),
+          el('div', { className: 'demo-btn-group' }, quickFillButtons),
+        ])
+      : null,
     el('div', {}, [
       el('div', { className: 'demo-section-label', text: 'Kích hoạt máy trạng thái đơn (Hình 6.1)' }),
       el('div', { className: 'demo-btn-group' }, [
@@ -315,7 +368,7 @@ function buildDemoSwitcher(prefix) {
         window.location.href = `${prefix}index.html`;
       },
     }),
-  );
+  ].filter(Boolean));
 
   // Fallback for browsers without popover API
   if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
@@ -344,7 +397,7 @@ export function renderAdminSidebar(container, activeKey) {
         el('li', {}, el('a', {
           href: `${prefix}admin/tours.html`,
           'aria-current': activeKey === 'tours' ? 'page' : null,
-          text: 'Danh sách tour (UC05)',
+          text: 'Danh sách tour',
         })),
         el('li', {}, el('a', {
           href: `${prefix}admin/tour-editor.html`,

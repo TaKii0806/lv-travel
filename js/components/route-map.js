@@ -133,7 +133,7 @@ function renderSvgMap(canvas, points, onSelectDay) {
   const note = document.createElementNS(ns, 'text');
   note.setAttribute('x', 12); note.setAttribute('y', h - 12);
   note.setAttribute('fill', '#42555b'); note.setAttribute('font-size', '11');
-  note.textContent = 'Bản đồ SVG tương tác (dữ liệu tọa độ thật · chạy không cần Internet)';
+  note.textContent = 'Sơ đồ tuyến điểm tham quan theo tọa độ';
   svg.appendChild(note);
 
   canvas.appendChild(svg);
@@ -157,7 +157,6 @@ export function createRouteMap(itineraryDays, { onSelectDay = null, mini = false
   }
 
   const canvas = el('div', { className: `route-map-canvas ${mini ? 'mini' : ''}` });
-  const modeBadge = el('span', { className: 'badge badge-info', text: 'Leaflet OSM' });
   const toggleBtn = el('button', { type: 'button', className: 'btn btn-secondary btn-sm' });
 
   let controller = { focusPoi: () => {} };
@@ -175,16 +174,12 @@ export function createRouteMap(itineraryDays, { onSelectDay = null, mini = false
     destroyLeaflet();
     const shouldOffline = forceOffline || !navigator.onLine || typeof window.L === 'undefined' || points.length === 0;
     if (shouldOffline) {
-      modeBadge.className = 'badge badge-warn';
-      modeBadge.textContent = 'Bản đồ Offline (SVG)';
-      toggleBtn.textContent = 'Bật Leaflet OSM';
+      toggleBtn.textContent = 'Bản đồ chi tiết';
       controller = renderSvgMap(canvas, points, onSelectDay);
       return;
     }
 
-    modeBadge.className = 'badge badge-info';
-    modeBadge.textContent = 'Leaflet + OSM';
-    toggleBtn.textContent = 'Xem SVG Offline';
+    toggleBtn.textContent = 'Chế độ sơ đồ';
     clear(canvas);
 
     try {
@@ -257,7 +252,7 @@ export function createRouteMap(itineraryDays, { onSelectDay = null, mini = false
       icon('map', '1.05em'),
       el('strong', { className: 'text-sm', text: `Bản đồ hành trình (${points.length} điểm)` }),
     ]),
-    el('div', { className: 'flex items-center gap-2' }, [modeBadge, mini ? null : toggleBtn]),
+    el('div', { className: 'flex items-center gap-2' }, [mini ? null : toggleBtn]),
   ]);
 
   const card = el('div', { className: 'route-map-card' }, [head, canvas]);

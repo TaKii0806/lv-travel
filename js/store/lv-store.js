@@ -129,7 +129,7 @@ export function registerCustomer({ ho_ten, email, so_dien_thoai, mat_khau }) {
     state.khach_hang.some((c) => c.email.toLowerCase() === cleanEmail) ||
     state.nhan_vien.some((s) => s.email.toLowerCase() === cleanEmail);
   if (dup) {
-    return { ok: false, field: 'email', error: 'Email này đã được đăng ký trong hệ thống (BB12).' };
+    return { ok: false, field: 'email', error: 'Email này đã được đăng ký trong hệ thống.' };
   }
   const newUser = {
     id: uid('kh'),
@@ -433,7 +433,13 @@ export function getDepartureById(dotId) {
 export function createBooking({ dotId, soNguoiLon, soTreEm, soEmBe, contact, passengers, selectedSurcharges }) {
   const state = getState();
   if (state.session.role !== 'CUSTOMER' || !state.session.userId) {
-    return { ok: false, code: 'AUTH_REQUIRED', error: 'Vui lòng đăng nhập tài khoản khách hàng trước khi đặt tour.' };
+    return {
+      ok: false,
+      code: 'AUTH_REQUIRED',
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
   }
   const dot = state.dot_khoi_hanh.find((d) => d.id === dotId);
   if (!dot) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đợt khởi hành.' };
@@ -449,7 +455,7 @@ export function createBooking({ dotId, soNguoiLon, soTreEm, soEmBe, contact, pas
 
   // BB06
   if (nl < 1) {
-    return { ok: false, code: 'BB06', error: 'Cần ít nhất 1 người lớn đi cùng trẻ em hoặc em bé (BB06).' };
+    return { ok: false, code: 'BB06', error: 'Cần ít nhất 1 người lớn đi cùng trẻ em hoặc em bé.' };
   }
   // Demo race condition (UC03 8a)
   if (state.demoFlags.simulateSoldOutOnConfirm) {
@@ -462,7 +468,7 @@ export function createBooking({ dotId, soNguoiLon, soTreEm, soEmBe, contact, pas
       ok: false,
       code: '8a',
       remaining,
-      error: `Số chỗ vừa thay đổi trước khi xác nhận! Đợt này hiện chỉ còn ${remaining} chỗ trống (ngoại lệ 8a).`,
+      error: `Số chỗ vừa thay đổi trước khi xác nhận! Đợt này hiện chỉ còn ${remaining} chỗ trống.`,
     };
   }
   // BB04 & UC03 3a
@@ -476,7 +482,7 @@ export function createBooking({ dotId, soNguoiLon, soTreEm, soEmBe, contact, pas
   }
   // BB07
   if (!Array.isArray(passengers) || passengers.length !== totalGuests) {
-    return { ok: false, code: 'BB07', error: `Vui lòng nhập đầy đủ thông tin cho ${totalGuests} hành khách (BB07).` };
+    return { ok: false, code: 'BB07', error: `Vui lòng nhập đầy đủ thông tin cho ${totalGuests} hành khách.` };
   }
   // Kiểm tra tuổi phù hợp với đối tượng (5a)
   for (let i = 0; i < passengers.length; i += 1) {
@@ -637,7 +643,7 @@ export function submitReview({ donId, soSao, diemHdv, diemLuuTru, diemAnUong, di
   if (!order) return { ok: false, error: 'Không tìm thấy đơn đặt tour.' };
   // BB11
   if (order.trang_thai !== 'HOAN_THANH') {
-    return { ok: false, code: '3a', error: 'Chỉ có thể đánh giá chuyến đi ở trạng thái "Hoàn thành" (BB11).' };
+    return { ok: false, code: '3a', error: 'Chỉ có thể đánh giá chuyến đi đã hoàn thành.' };
   }
   if (state.danh_gia.some((r) => r.don_id === order.id)) {
     return { ok: false, code: '3a', error: 'Đơn đặt tour này đã được đánh giá trước đó (mỗi đơn tối đa 1 đánh giá).' };
@@ -645,12 +651,12 @@ export function submitReview({ donId, soSao, diemHdv, diemLuuTru, diemAnUong, di
   // BB09
   const scores = [soSao, diemHdv, diemLuuTru, diemAnUong, diemLichTrinh].map(Number);
   if (scores.some((s) => Number.isNaN(s) || s < 1 || s > 5)) {
-    return { ok: false, code: '5a', error: 'Vui lòng chọn đầy đủ số sao (1–5) cho điểm tổng thể và 4 tiêu chí (BB09).' };
+    return { ok: false, code: '5a', error: 'Vui lòng chọn đầy đủ số sao (1–5) cho điểm tổng thể và 4 tiêu chí.' };
   }
   // BB10
   const text = String(nhanXet || '').trim();
   if (text.length < 20) {
-    return { ok: false, code: '5a', error: `Nhận xét phải có ít nhất 20 ký tự (hiện có ${text.length} ký tự — BB10).` };
+    return { ok: false, code: '5a', error: `Nhận xét phải có ít nhất 20 ký tự (hiện có ${text.length} ký tự).` };
   }
   if (photos.length > 5) {
     return { ok: false, code: '5a', error: 'Chỉ được đính kèm tối đa 5 ảnh thực tế.' };
@@ -702,7 +708,14 @@ export function getAllReviewsForAdmin() {
 
 export function replyReview(reviewId, content) {
   const state = getState();
-  if (state.session.role !== 'STAFF') return { ok: false, error: 'Cần quyền nhân viên điều hành.' };
+  if (state.session.role !== 'STAFF') {
+    return {
+      ok: false,
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
+  }
   const rev = state.danh_gia.find((r) => r.id === reviewId);
   if (!rev) return { ok: false, error: 'Không tìm thấy đánh giá.' };
   const text = String(content || '').trim();
@@ -715,11 +728,18 @@ export function replyReview(reviewId, content) {
 
 export function hideReview(reviewId, reason) {
   const state = getState();
-  if (state.session.role !== 'STAFF') return { ok: false, error: 'Cần quyền nhân viên điều hành.' };
+  if (state.session.role !== 'STAFF') {
+    return {
+      ok: false,
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
+  }
   const rev = state.danh_gia.find((r) => r.id === reviewId);
   if (!rev) return { ok: false, error: 'Không tìm thấy đánh giá.' };
   const text = String(reason || '').trim();
-  if (!text) return { ok: false, error: 'Bắt buộc nhập lý do ẩn đánh giá vi phạm (S-2).' };
+  if (!text) return { ok: false, error: 'Vui lòng nhập lý do ẩn đánh giá vi phạm.' };
   rev.trang_thai = 'DA_AN';
   rev.ly_do_an = text;
   rev.nguoi_an_id = state.session.userId;
@@ -797,7 +817,7 @@ export function evaluatePublishChecklist(payload) {
   const policyOk = (payload.chinh_sach_huy || []).filter((c) => c.moc?.trim() && c.phi?.trim()).length > 0;
 
   const items = [
-    { key: 'basic', label: 'Đủ thông tin chung hợp lệ (BB02)', ok: basicOk },
+    { key: 'basic', label: 'Đủ thông tin chung hợp lệ', ok: basicOk },
     { key: 'itinerary', label: `Lịch trình đủ ${soNgay || '?'} ngày (có tiêu đề & hoạt động)`, ok: itineraryOk },
     { key: 'media', label: `Tối thiểu 3 ảnh & có 1 ảnh bìa (hiện ${images.length} ảnh)`, ok: mediaOk },
     { key: 'pricing', label: 'Bảng giá đầy đủ theo 3 đối tượng', ok: hasPricing },
@@ -816,27 +836,32 @@ export function evaluatePublishChecklist(payload) {
 export function saveTour(payload, { publish = false } = {}) {
   const state = getState();
   if (state.session.role !== 'STAFF') {
-    return { ok: false, error: 'Vui lòng đăng nhập tài khoản Nhân viên điều hành.' };
+    return {
+      ok: false,
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
   }
 
   const maTour = String(payload.ma_tour || '').trim().toUpperCase();
-  if (!maTour) return { ok: false, field: 'ma_tour', error: 'Vui lòng nhập mã tour (BB01).' };
+  if (!maTour) return { ok: false, field: 'ma_tour', error: 'Vui lòng nhập mã tour.' };
 
   const dup = state.tour.find((t) => t.ma_tour.toUpperCase() === maTour && t.id !== payload.id);
   if (dup) {
-    return { ok: false, field: 'ma_tour', error: `Mã tour "${maTour}" đã tồn tại trong hệ thống (BB01).` };
+    return { ok: false, field: 'ma_tour', error: `Mã tour "${maTour}" đã tồn tại trong hệ thống.` };
   }
 
   const soNgay = Number(payload.so_ngay) || 1;
   const soDem = Number(payload.so_dem);
   if (soNgay < 1 || Number.isNaN(soDem) || soDem < 0 || soDem > soNgay) {
-    return { ok: false, field: 'so_dem', error: 'Số ngày phải >= 1 và số đêm không được lớn hơn số ngày (BB02).' };
+    return { ok: false, field: 'so_dem', error: 'Số ngày phải >= 1 và số đêm không được lớn hơn số ngày.' };
   }
 
   // Kiểm tra các đợt khởi hành (BB04, BB05, S-3.1a)
   for (const dot of payload.dot_khoi_hanh || []) {
     if (!dot.ngay_di || !dot.ngay_ve || dot.ngay_ve < dot.ngay_di) {
-      return { ok: false, error: `Đợt khởi hành ${dot.ngay_di || ''} có ngày về trước ngày đi (BB05).` };
+      return { ok: false, error: `Đợt khởi hành ${dot.ngay_di || ''} có ngày về trước ngày đi.` };
     }
     const maxSeats = Number(dot.so_cho_toi_da) || 0;
     if (maxSeats <= 0) return { ok: false, error: 'Số chỗ tối đa của đợt khởi hành phải lớn hơn 0.' };
@@ -848,7 +873,7 @@ export function saveTour(payload, { publish = false } = {}) {
           return {
             ok: false,
             code: 'S-3.1a',
-            error: `Không thể giảm số chỗ tối đa xuống ${maxSeats}: đợt ${dot.ngay_di} hiện đã có ${booked} chỗ được đặt (S-3.1a).`,
+            error: `Không thể giảm số chỗ tối đa xuống ${maxSeats}: đợt ${dot.ngay_di} hiện đã có ${booked} chỗ được đặt.`,
           };
         }
       }
@@ -997,7 +1022,7 @@ export function saveTour(payload, { publish = false } = {}) {
     checklist,
     tour: tourRecord,
     error: blockedPublish
-      ? 'Tour còn thiếu nội dung bắt buộc nên đã được lưu ở trạng thái "Nháp" (ngoại lệ S-1.6a).'
+      ? 'Tour còn thiếu nội dung bắt buộc nên đã được lưu ở trạng thái "Nháp".'
       : null,
   };
 }
@@ -1020,7 +1045,7 @@ export function setTourStatus(tourId, newStatus) {
         return {
           ok: false,
           missing: check.missing,
-          error: 'Tour chưa đủ điều kiện bắt buộc để công khai (S-1.6a). Vui lòng mở trình biên soạn để bổ sung.',
+          error: 'Tour chưa đủ điều kiện bắt buộc để công khai. Vui lòng mở trình biên soạn để bổ sung.',
         };
       }
     }
@@ -1041,7 +1066,7 @@ export function deleteTour(tourId) {
     return {
       ok: false,
       code: 'S-4.1a',
-      error: `Tour "${tour.ma_tour} – ${tour.ten}" đã có đơn đặt nên không thể xóa vĩnh viễn. Bạn chỉ có thể chuyển sang trạng thái "Đã ẩn" (ngoại lệ S-4.1a).`,
+      error: `Tour "${tour.ma_tour} – ${tour.ten}" đã có đơn đặt nên không thể xóa vĩnh viễn. Bạn chỉ có thể chuyển sang trạng thái "Đã ẩn".`,
     };
   }
   const dayIds = state.lich_trinh.filter((l) => l.tour_id === tourId).map((l) => l.id);

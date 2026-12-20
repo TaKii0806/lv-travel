@@ -128,7 +128,7 @@ function runSearch() {
   clear(emptyResults);
 
   if (results.length === 0) {
-    resultsCount.textContent = 'Không tìm thấy tour phù hợp (Ngoại lệ 3a)';
+    resultsCount.textContent = 'Không tìm thấy tour phù hợp';
     resultsGrid.hidden = true;
     emptyResults.hidden = false;
 

@@ -6,7 +6,6 @@ import {
   createBooking,
   payOrder,
   getOrderDetail,
-  getDemoFlags,
 } from '../store/lv-store.js';
 import { el, clear, icon, badge } from '../utils/dom.js';
 import { formatVND, formatDateVN, formatDateTimeVN, formatCountdown, assetUrl, calcAgeAtDate } from '../utils/format.js';
@@ -81,18 +80,28 @@ function syncPassengerSlots(customer) {
   state.passengers = next;
 }
 
-function renderAuthGate() {
+function renderAuthGate(session) {
   clear(root);
   const ret = encodeURIComponent(window.location.href);
+  const isGuest = session.role === 'GUEST';
+  const heading = isGuest
+    ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ'
+    : 'Tài khoản hiện tại không có quyền truy cập dịch vụ này';
+  const actions = isGuest
+    ? [
+        el('a', { href: `auth.html?returnUrl=${ret}`, className: 'btn btn-primary btn-lg', text: 'Đăng nhập' }),
+        el('a', { href: `auth.html?tab=register&returnUrl=${ret}`, className: 'btn btn-outline btn-lg', text: 'Đăng ký' }),
+        el('a', { href: 'tours.html', className: 'btn btn-ghost btn-lg', text: 'Quay lại' }),
+      ]
+    : [
+        el('a', { href: `auth.html?returnUrl=${ret}`, className: 'btn btn-primary btn-lg', text: 'Chuyển tài khoản' }),
+        el('a', { href: 'index.html', className: 'btn btn-outline btn-lg', text: 'Về trang chủ' }),
+      ];
   root.append(
     el('div', { className: 'card card-pad', style: { 'max-inline-size': '38rem', 'margin-inline': 'auto', 'text-align': 'center', display: 'grid', gap: 'var(--space-4)' } }, [
       el('div', { style: { display: 'grid', 'place-items': 'center', color: 'var(--color-primary)' } }, icon('shield', '2.5rem')),
-      el('h2', { text: 'Vui lòng đăng nhập để đặt tour (Tiền điều kiện UC03)' }),
-      el('p', { className: 'text-sm text-muted', text: 'Bạn đang truy cập với tư cách Khách vãng lai (hoặc Nhân viên). Để ghi nhận đơn đặt chỗ và giữ chỗ 24 giờ, vui lòng đăng nhập tài khoản Khách hàng.' }),
-      el('div', { className: 'flex flex-wrap justify-between gap-3', style: { 'justify-content': 'center' } }, [
-        el('a', { href: `auth.html?returnUrl=${ret}`, className: 'btn btn-primary btn-lg', text: 'Đăng nhập / Đăng ký' }),
-        el('a', { href: 'tours.html', className: 'btn btn-outline btn-lg', text: 'Quay lại tìm tour' }),
-      ]),
+      el('h2', { text: heading }),
+      el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } }, actions),
     ]),
   );
 }
@@ -102,7 +111,7 @@ function buildProgress() {
     [1, 'Số lượng khách'],
     [2, 'Hành khách & phụ thu'],
     [3, 'Rà soát chi phí'],
-    [4, 'Thanh toán mô phỏng'],
+    [4, 'Thanh toán'],
   ];
   return el('nav', { 'aria-label': 'Tiến trình đặt tour' }, [
     el('ol', { className: 'progress-steps' },
@@ -224,14 +233,14 @@ function renderStep4Order(orderId) {
         ? el('div', { className: 'banner banner-ok' }, [
             icon('check', '1.2em'),
             el('div', {}, [
-              el('strong', { text: 'Đã ghi nhận thanh toán mô phỏng! ' }),
+              el('strong', { text: 'Thanh toán đã được xác nhận! ' }),
               `Hình thức: ${order.payment?.hinh_thuc || 'Chuyển khoản'} · Số tiền: ${formatVND(order.tong_tien)}. Chỗ đã được giữ chính thức.`,
             ]),
           ])
         : isCancelled
           ? el('div', { className: 'banner banner-danger' }, [
               icon('x', '1.2em'),
-              el('span', { text: 'Đơn đã tự động hủy do quá hạn thanh toán 24 giờ. Số chỗ đã được hoàn lại cho đợt khởi hành (UC03 9a).' }),
+              el('span', { text: 'Đơn đã tự động hủy do quá hạn thanh toán 24 giờ. Số chỗ đã được hoàn lại cho đợt khởi hành.' }),
             ])
           : null,
     el('div', { className: 'text-sm', style: { display: 'grid', gap: '0.35rem' } }, [
@@ -244,8 +253,8 @@ function renderStep4Order(orderId) {
 
   if (isPending) {
     const bankDetail = el('div', { className: 'bank-box' }, [
-      el('strong', { text: 'Thông tin chuyển khoản (Mô phỏng — không trừ tiền thật)' }),
-      el('p', {}, ['Ngân hàng: ', el('strong', { text: 'Vietcombank — CN Bách Khoa Hà Nội' })]),
+      el('strong', { text: 'Thông tin chuyển khoản ngân hàng' }),
+      el('p', {}, ['Ngân hàng: ', el('strong', { text: 'Vietcombank — CN Hà Nội' })]),
       el('p', { className: 'tabular-nums' }, ['Số tài khoản: ', el('strong', { text: '1026 8888 9999' })]),
       el('p', {}, ['Chủ tài khoản: ', el('strong', { text: 'CONG TY TNHH DU LICH LV TRAVEL' })]),
       el('p', { className: 'tabular-nums' }, ['Số tiền: ', el('strong', { className: 'text-accent', text: formatVND(order.tong_tien) })]),
@@ -273,7 +282,7 @@ function renderStep4Order(orderId) {
 
     mainCard.append(
       el('fieldset', { style: { border: '0', display: 'grid', gap: 'var(--space-3)' } }, [
-        el('legend', { className: 'font-bold mb-2', text: 'Chọn hình thức thanh toán mô phỏng (UC03 S-1)' }),
+        el('legend', { className: 'font-bold mb-2', text: 'Chọn hình thức thanh toán' }),
         el('label', { className: 'radio-card' }, [
           el('input', {
             type: 'radio',
@@ -283,7 +292,7 @@ function renderStep4Order(orderId) {
             onChange: () => { state.paymentMethod = 'Chuyển khoản'; renderStep4Order(order.id); },
           }),
           el('div', {}, [
-            el('strong', { text: 'Chuyển khoản ngân hàng (mô phỏng)' }),
+            el('strong', { text: 'Chuyển khoản ngân hàng' }),
             el('p', { className: 'text-xs text-muted', text: 'Cung cấp STK và nội dung chuyển khoản là mã đơn.' }),
           ]),
         ]),
@@ -306,7 +315,7 @@ function renderStep4Order(orderId) {
         el('button', {
           type: 'button',
           className: 'btn btn-accent btn-lg',
-          text: `Xác nhận đã thanh toán (${formatVND(order.tong_tien)}) — Demo`,
+          text: `Tôi đã hoàn tất thanh toán (${formatVND(order.tong_tien)})`,
           onClick: () => {
             const res = payOrder(order.id, state.paymentMethod);
             if (!res.ok) { showToast(res.error, 'danger'); return; }
@@ -333,7 +342,7 @@ function render() {
   stopCountdown();
   const session = getSession();
   if (session.role !== 'CUSTOMER') {
-    renderAuthGate();
+    renderAuthGate(session);
     return;
   }
 
@@ -366,15 +375,6 @@ function render() {
 
   clear(root);
   root.append(buildProgress());
-
-  if (getDemoFlags().simulateSoldOutOnConfirm && state.step <= 3) {
-    root.append(
-      el('div', { className: 'banner banner-warn mb-4', role: 'status' }, [
-        icon('alert', '1.15em'),
-        el('span', { text: 'Đang bật chế độ Demo giả lập hết chỗ đồng thời ở bước xác nhận (UC03 8a).' }),
-      ]),
-    );
-  }
 
   const errorBanner = state.errorMsg
     ? el('div', { className: 'banner banner-danger mb-4', role: 'alert' }, [icon('alert', '1.15em'), el('span', { text: state.errorMsg })])
@@ -431,7 +431,7 @@ function render() {
         dotSelect,
       ]),
       el('div', { style: { display: 'grid', gap: 'var(--space-3)' } }, [
-        stepper('soNL', 'Người lớn', 'Từ 12 tuổi trở lên (bắt buộc ≥ 1 theo BB06)', dot.gia_nguoi_lon, 1),
+        stepper('soNL', 'Người lớn', 'Từ 12 tuổi trở lên (tối thiểu 1 người lớn)', dot.gia_nguoi_lon, 1),
         stepper('soTE', 'Trẻ em', 'Từ 2 đến 11 tuổi', dot.gia_tre_em, 0),
         stepper('soEB', 'Em bé', 'Dưới 2 tuổi', dot.gia_em_be, 0),
       ]),
@@ -439,7 +439,7 @@ function render() {
         ? el('div', { className: 'banner banner-danger', role: 'alert' }, [
             icon('alert', '1.2em'),
             el('div', {}, [
-              el('strong', { text: 'Không đủ chỗ trống (Ngoại lệ 3a): ' }),
+              el('strong', { text: 'Không đủ chỗ trống: ' }),
               `Bạn đang chọn ${totalGuests} khách nhưng đợt này chỉ còn ${dot.so_cho_con_trong} chỗ. Hãy giảm số lượng hoặc chọn đợt khởi hành khác.`,
             ]),
           ])
@@ -460,7 +460,7 @@ function render() {
               return;
             }
             if (state.soNL < 1) {
-              state.errorMsg = 'Cần ít nhất 1 người lớn (BB06).';
+              state.errorMsg = 'Cần ít nhất 1 người lớn.';
               render();
               return;
             }
@@ -551,27 +551,7 @@ function render() {
       : null;
 
     leftCol.append(...[
-      el('h2', { tabindex: '-1', id: 'step-heading', text: `Bước 2: Thông tin ${totalGuests} hành khách & phụ thu (BB07)` }),
-      el('p', { className: 'text-sm text-muted', text: 'Gợi ý: Có thể bấm nút bên dưới để điền nhanh dữ liệu gia đình chị Lan (Chương 5.3).' }),
-      el('div', {}, [
-        el('button', {
-          type: 'button',
-          className: 'btn btn-outline btn-sm',
-          text: 'Điền nhanh mẫu gia đình chị Lan (2 NL + 1 TE)',
-          onClick: () => {
-            const sample = [
-              { ho_ten: 'Nguyễn Thị Lan', ngay_sinh: '1990-09-03', so_giay_to: '001190067890' },
-              { ho_ten: 'Trần Văn Nam', ngay_sinh: '1988-05-12', so_giay_to: '001088012345' },
-              { ho_ten: 'Trần Minh Khang', ngay_sinh: '2017-06-21', so_giay_to: 'GKS 0123/2017' },
-            ];
-            state.passengers.forEach((p, i) => {
-              if (sample[i]) Object.assign(p, sample[i]);
-            });
-            state.errorMsg = '';
-            render();
-          },
-        }),
-      ]),
+      el('h2', { tabindex: '-1', id: 'step-heading', text: `Bước 2: Thông tin ${totalGuests} hành khách & phụ thu` }),
       contactBox,
       ...passengerFields,
       surchargeBox,
@@ -583,30 +563,30 @@ function render() {
           text: 'Tiếp tục: Rà soát chi phí →',
           onClick: () => {
             if (!state.contactEmail.trim() || !state.contactPhone.trim()) {
-              state.errorMsg = 'Vui lòng nhập đầy đủ email và số điện thoại liên hệ (5a).';
+              state.errorMsg = 'Vui lòng nhập đầy đủ email và số điện thoại liên hệ.';
               render();
               return;
             }
             for (let i = 0; i < state.passengers.length; i += 1) {
               const p = state.passengers[i];
               if (!p.ho_ten.trim() || !p.ngay_sinh || !p.so_giay_to.trim()) {
-                state.errorMsg = `Hành khách ${i + 1} (${p.label}) đang thiếu thông tin bắt buộc (Ngoại lệ 5a).`;
+                state.errorMsg = `Hành khách ${i + 1} (${p.label}) đang thiếu thông tin bắt buộc.`;
                 render();
                 return;
               }
               const age = calcAgeAtDate(p.ngay_sinh, dot.ngay_di);
               if (p.loai === 'NL' && age < 12) {
-                state.errorMsg = `"${p.ho_ten}" (${age} tuổi) chưa đủ 12 tuổi cho nhóm Người lớn (Ngoại lệ 5a).`;
+                state.errorMsg = `"${p.ho_ten}" (${age} tuổi) chưa đủ 12 tuổi cho nhóm Người lớn.`;
                 render();
                 return;
               }
               if (p.loai === 'TE' && (age < 2 || age >= 12)) {
-                state.errorMsg = `"${p.ho_ten}" (${age} tuổi) không thuộc nhóm Trẻ em 2–11 tuổi (Ngoại lệ 5a).`;
+                state.errorMsg = `"${p.ho_ten}" (${age} tuổi) không thuộc nhóm Trẻ em 2–11 tuổi.`;
                 render();
                 return;
               }
               if (p.loai === 'EB' && age >= 2) {
-                state.errorMsg = `"${p.ho_ten}" (${age} tuổi) phải dưới 2 tuổi cho nhóm Em bé (Ngoại lệ 5a).`;
+                state.errorMsg = `"${p.ho_ten}" (${age} tuổi) phải dưới 2 tuổi cho nhóm Em bé.`;
                 render();
                 return;
               }
@@ -716,3 +696,25 @@ function render() {
 }
 
 render();
+
+window.addEventListener('lv:demo-fill-booking', () => {
+  const session = getSession();
+  if (session.role !== 'CUSTOMER') {
+    showToast('Vui lòng đăng nhập trước khi sử dụng tiện ích này.', 'warn');
+    return;
+  }
+  if (state.step === 1) state.step = 2;
+  if (state.step !== 2) return;
+  syncPassengerSlots(session.user);
+  const sample = [
+    { ho_ten: 'Nguyễn Thị Lan', ngay_sinh: '1990-09-03', so_giay_to: '001190067890' },
+    { ho_ten: 'Trần Văn Nam', ngay_sinh: '1988-05-12', so_giay_to: '001088012345' },
+    { ho_ten: 'Trần Minh Khang', ngay_sinh: '2017-06-21', so_giay_to: 'GKS 0123/2017' },
+  ];
+  state.passengers.forEach((p, i) => {
+    if (sample[i]) Object.assign(p, sample[i]);
+  });
+  state.errorMsg = '';
+  render();
+  showToast('Đã điền nhanh thông tin hành khách mẫu.', 'info');
+});

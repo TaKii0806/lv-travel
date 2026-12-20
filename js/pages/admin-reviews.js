@@ -44,11 +44,22 @@ function render() {
   const session = getSession();
   if (session.role !== 'STAFF') {
     const ret = encodeURIComponent(window.location.href);
+    const isGuest = session.role === 'GUEST';
     root.append(
       el('div', { className: 'empty-state' }, [
-        el('strong', { text: 'Khu vực dành cho Nhân viên điều hành (NV03)' }),
-        el('p', { text: 'Vui lòng đăng nhập tài khoản nhân viên điều hành (hoặc chuyển vai trò qua Demo Switcher) để phản hồi và kiểm duyệt đánh giá.' }),
-        el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập quản trị' }),
+        el('strong', {
+          text: isGuest
+            ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ'
+            : 'Tài khoản hiện tại không có quyền truy cập dịch vụ này',
+        }),
+        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } },
+          isGuest
+            ? [el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập' })]
+            : [
+                el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Chuyển tài khoản' }),
+                el('a', { href: '../index.html', className: 'btn btn-outline', text: 'Về trang chủ' }),
+              ],
+        ),
       ]),
     );
     return;
@@ -60,7 +71,7 @@ function render() {
   root.append(...[
     el('div', { className: 'section-head', style: { 'margin-block-end': '0' } }, [
       el('div', {}, [
-        el('h1', { text: 'Đánh giá & Phản hồi khách hàng (UC04)' }),
+        el('h1', { text: 'Đánh giá & Phản hồi khách hàng' }),
         el('p', { className: 'text-sm text-muted mt-2', text: 'Nhân viên chỉ được phản hồi công khai hoặc ẩn đánh giá vi phạm (có lý do bắt buộc). Nội dung đánh giá gốc của khách luôn bất biến.' }),
       ]),
     ]),
@@ -161,7 +172,7 @@ function render() {
       r.trang_thai === 'DA_AN'
         ? el('div', { className: 'banner banner-danger' }, [
             icon('alert', '1.1em'),
-            el('span', { text: `Lý do ẩn (${r.hider?.ma_nhan_vien || 'NV'}): ${r.ly_do_an}` }),
+            el('span', { text: `Lý do ẩn (${r.hider?.ho_ten || 'Quản trị viên'}): ${r.ly_do_an}` }),
           ])
         : null,
       el('div', { className: 'flex flex-wrap gap-2' }, [
@@ -169,7 +180,7 @@ function render() {
           ? el('button', {
               type: 'button',
               className: 'btn btn-outline btn-sm',
-              text: r.phan_hoi ? 'Cập nhật phản hồi (S-1)' : 'Phản hồi công khai (S-1)',
+              text: r.phan_hoi ? 'Cập nhật phản hồi' : 'Phản hồi công khai',
               onClick: () => { replyBox.hidden = !replyBox.hidden; replyBox.querySelector('textarea')?.focus(); },
             })
           : null,
@@ -177,7 +188,7 @@ function render() {
           ? el('button', {
               type: 'button',
               className: 'btn btn-danger-outline btn-sm',
-              text: 'Ẩn đánh giá vi phạm (S-2)',
+              text: 'Ẩn đánh giá vi phạm',
               onClick: () => {
                 hidingId = r.id;
                 hideReason.value = '';

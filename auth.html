@@ -18,14 +18,14 @@
     <div style="text-align: center;">
       <h1>Tài khoản LV Travel</h1>
       <p class="text-sm text-muted mt-2">
-        Đăng nhập để đặt tour, theo dõi chuyến đi, gửi đánh giá hoặc truy cập phân hệ quản trị.
+        Đăng nhập để đặt tour, theo dõi chuyến đi và gửi đánh giá sau hành trình.
       </p>
     </div>
 
     <div class="card card-pad">
       <div class="tablist mb-4" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
         <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login">Đăng nhập</button>
-        <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register">Đăng ký khách hàng</button>
+        <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register">Đăng ký</button>
       </div>
 
       <div id="auth-alert" class="mb-4" hidden></div>
@@ -80,7 +80,7 @@
 
           <div class="field">
             <label for="reg-email">Email đăng nhập <span class="required-mark" aria-hidden="true">*</span></label>
-            <span id="reg-email-hint" class="hint">Email không được trùng với tài khoản đã có (BB12).</span>
+            <span id="reg-email-hint" class="hint">Sử dụng email chưa từng đăng ký tài khoản.</span>
             <input
               type="email"
               id="reg-email"
@@ -132,25 +132,9 @@
             <div id="reg-pw-error" class="error-msg">Lỗi: Mật khẩu cần ít nhất 6 ký tự.</div>
           </div>
 
-          <button type="submit" class="btn btn-accent btn-lg w-full">Tạo tài khoản khách hàng</button>
+          <button type="submit" class="btn btn-accent btn-lg w-full">Tạo tài khoản</button>
         </form>
       </section>
-    </div>
-
-    <div class="card card-pad" style="background: var(--surface-warm);">
-      <h2 style="font-size: 0.95rem;">Đăng nhập nhanh tài khoản Demo (Chương 5)</h2>
-      <p class="text-xs text-muted mt-2 mb-4">Dành cho buổi thuyết trình để chuyển nhanh giữa 2 tác nhân:</p>
-      <div class="form-grid-2">
-        <button type="button" id="demo-login-customer" class="btn btn-outline btn-sm">
-          Chị Lan (Khách hàng)
-        </button>
-        <button type="button" id="demo-login-staff" class="btn btn-secondary btn-sm">
-          Anh Minh (NV03 – Quản trị)
-        </button>
-      </div>
-      <p class="text-xs text-muted mt-3">
-        Khách: <code>lan.nguyen@gmail.com / 123456</code> · Nhân viên: <code>minh.lv@lvtravel.vn / admin123</code>
-      </p>
     </div>
   </main>
 

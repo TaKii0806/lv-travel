@@ -27,7 +27,7 @@ function render() {
       el('div', { className: 'banner banner-warn mb-6', role: 'alert' }, [
         icon('alert', '1.25rem'),
         el('div', {}, [
-          el('strong', { text: `${msgTitle} (Ngoại lệ UC02 1a). ` }),
+          el('strong', { text: `${msgTitle}. ` }),
           'Quý khách có thể tham khảo các hành trình tương tự đang mở bán bên dưới hoặc quay lại trang tìm kiếm.',
         ]),
       ]),

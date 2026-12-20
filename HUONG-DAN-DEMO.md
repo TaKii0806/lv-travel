@@ -22,22 +22,25 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
 
 ---
 
-## 2. Giới thiệu thanh công cụ **Demo Switcher** (nút nổi góc dưới bên phải)
+## 2. Giới thiệu công cụ **Demo Switcher** (nút biểu tượng nhỏ góc dưới bên phải)
 
-Ở mọi màn hình đều có nút **`Demo Switcher`** giúp bạn trình bày mượt mà 3 vai trò và các sự kiện thời gian mà không phải chờ 24 giờ hay thao tác phức tạp:
+Để giao diện trông như website thương mại thực tế sẵn sàng đưa vào sử dụng, nút công cụ demo đã được thu gọn thành **một biểu tượng thanh trượt tròn nhỏ, kín đáo ở góc dưới bên phải** (không hiện chữ; rê chuột vào sẽ hiện rõ). Khi cần demo nhanh, bấm vào nút đó để mở bảng điều khiển gồm:
 
 1. **Chuyển nhanh vai trò:**
    - **Khách vãng lai** (chưa đăng nhập)
    - **Chị Lan (Khách hàng)** — `lan.nguyen@gmail.com` / `123456`
    - **Anh Minh (NV03 — Nhân viên điều hành)** — `minh.lv@lvtravel.vn` / `admin123`
-2. **Kích hoạt máy trạng thái Đơn Đặt Tour (Hình 6.1):**
+2. **Tiện ích điền nhanh theo trang hiện tại:**
+   - Khi đang ở **`booking.html`**: nút **`Điền nhanh hành khách mẫu (2 NL + 1 TE)`**
+   - Khi đang ở **`admin/tour-editor.html`**: nút **`Điền nhanh mẫu tour DN04`**
+3. **Kích hoạt máy trạng thái Đơn Đặt Tour (Hình 6.1):**
    - *Ghi nhận thanh toán đơn chờ gần nhất* → `Chờ thanh toán` sang `Đã thanh toán`
    - *Giả lập hết 24h → Hủy & hoàn chỗ (`9a`)* → `Chờ thanh toán` sang `Đã hủy` và **cộng lại số chỗ cho đợt khởi hành**
    - *Kết thúc chuyến đi → Mở đánh giá* → `Đã thanh toán` sang `Hoàn thành — Chưa đánh giá`
-3. **Tình huống đặc biệt:**
-   - *Giả lập hết chỗ khi chốt đơn (`UC03 8a`)*: kiểm chứng chống bán vượt chỗ đồng thời
+4. **Tình huống đặc biệt:**
+   - *Giả lập hết chỗ khi chốt đơn (`UC03 8a`)*: kiểm chứng chống bán vượt chỗ đồng thời (không hiện banner lộ thiên trên trang đặt tour)
    - *Chế độ bản đồ Offline (SVG tọa độ)*: chứng minh bản đồ vẫn hoạt động khi mất Internet
-4. **Đặt lại dữ liệu gốc Chương 5:** đưa toàn bộ dữ liệu về đúng trạng thái ban đầu trước khi thuyết trình lượt mới.
+5. **Đặt lại dữ liệu gốc Chương 5:** đưa toàn bộ dữ liệu về đúng trạng thái ban đầu trước khi thuyết trình lượt mới.
 
 > **Mẹo trước giờ demo:** Luôn bấm **`Đặt lại dữ liệu gốc Chương 5`** một lần để đảm bảo số chỗ của `DN01` là `12/30`, số lượt đánh giá là `36 (4.7★)` và chưa có `DN04`.
 
@@ -62,23 +65,23 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
 3. **Lịch trình & Bản đồ tọa độ:**
    - Mở/đóng từng ngày lịch trình (`<details>` không độc quyền) hoặc bấm **`Mở rộng tất cả`**.
    - Bấm chip điểm tham quan (vd `Bà Nà Hills`, `Phố cổ Hội An`) → bản đồ tự **focus đến đúng tọa độ**.
-   - Bấm nút **`Xem SVG Offline`** trên góc bản đồ để minh họa **fallback SVG dựng từ tọa độ thật (`vi_do`, `kinh_do`) khi mất mạng**.
+   - Bấm nút **`Chế độ sơ đồ`** trên góc bản đồ để minh họa **fallback SVG dựng từ tọa độ thật (`vi_do`, `kinh_do`) khi mất mạng**.
 4. **Bảng đợt khởi hành & giá minh bạch:**
    - Đợt **`20/11/2026`** đang mở bán (`12/30` chỗ), giá công khai cho cả 3 đối tượng (`Người lớn 5.490.000đ`, `Trẻ em 4.120.000đ`, `Em bé 1.000.000đ`).
    - Đợt **`27/11/2026`** hiển thị **`Hết chỗ`** và đợt **`10/10/2026`** hiển thị **`Đã khởi hành`** — nút đặt bị khóa (**ngoại lệ `4a`**).
 5. **Khối minh bạch chi phí:** chỉ rõ bố cục 2 cột **`Dịch vụ bao gồm` (✓)** vs **`Dịch vụ không bao gồm` (✕)**, **`Phụ thu phòng đơn +1.200.000đ`** và **3 mốc chính sách hủy**.
 6. **Đánh giá xác thực (`"Đã đi tour"`):** điểm trung bình **`4.7 / 5.0` trên `36` đánh giá** (có phân bố 5→1 sao và 4 tiêu chí). Lọc **`5 sao`** → hiện đánh giá anh Hùng kèm **2 ảnh thực tế** và khung **Phản hồi từ LV Travel**.
 
-### Kịch bản 5.3 — `UC03`: Đặt tour 4 bước & Thanh toán mô phỏng
+### Kịch bản 5.3 — `UC03`: Đặt tour 4 bước & Thanh toán
 1. Tại bảng đợt khởi hành của `DN01`, bấm **`Chọn đặt`** ở đợt **`20/11/2026`**.
-2. Vì đang là *Khách vãng lai*, hệ thống chặn ở cổng tiền điều kiện đăng nhập → bấm **`Đăng nhập / Đăng ký`**, sau đó bấm nút **`Chị Lan (Khách hàng)`** → tự động quay lại trang đặt tour.
+2. Vì đang chưa đăng nhập, hệ thống hiển thị thông báo ngắn gọn trung lập: **`"Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ"`** (không lộ thuật ngữ đặc tả). Bấm **`Đăng nhập`** và nhập **`lan.nguyen@gmail.com` / `123456`** (hoặc dùng nút tròn nhỏ góc dưới bên phải để chuyển nhanh) → tự động quay lại trang đặt tour.
 3. **Bước 1 — Số lượng khách:** giữ mặc định **`2 Người lớn + 1 Trẻ em + 0 Em bé`**. *(Có thể thử bấm tăng lên `> 12` để demo cảnh báo **`3a` vượt số chỗ trống** rồi giảm lại.)* → Bấm **`Tiếp tục`**.
-4. **Bước 2 — Hành khách & phụ thu:** bấm nút **`Điền nhanh mẫu gia đình chị Lan (2 NL + 1 TE)`** (điền đủ 3 hành khách khớp `BB07`). *(Có thể thử đổi năm sinh bé Khang thành `2010` để demo ngoại lệ **`5a` sai độ tuổi** rồi đổi lại `2017`.)* → Bấm **`Tiếp tục`**.
+4. **Bước 2 — Hành khách & phụ thu:** nhập thủ công hoặc mở nút tròn nhỏ góc dưới bên phải → bấm **`Điền nhanh hành khách mẫu (2 NL + 1 TE)`** (điền đủ 3 hành khách khớp `BB07`). *(Có thể thử đổi năm sinh bé Khang thành `2010` để demo ngoại lệ **`5a` sai độ tuổi** rồi đổi lại `2017`.)* → Bấm **`Tiếp tục`**.
 5. **Bước 3 — Rà soát chi phí:** nhấn mạnh bảng kê **`5.490.000 × 2 + 4.120.000 × 1 = 15.100.000đ`**, tóm tắt chính sách hủy, tích đồng ý điều khoản → bấm **`Xác nhận đặt tour — 15.100.000đ`**.
-6. **Bước 4 — Giữ chỗ 24h & Thanh toán mô phỏng (`S-1`):**
+6. **Bước 4 — Giữ chỗ 24h & Thanh toán (`S-1`):**
    - Mã đơn dạng **`LV-YYMMDD-XXXX`**, đồng hồ đếm ngược 24 giờ chạy trực tiếp, số chỗ `DN01` đã trừ **`12 → 9`**.
    - Bấm chuyển qua lại giữa **`Chuyển khoản ngân hàng`** (có nút sao chép mã đơn) và **`Thanh toán tại văn phòng`**.
-   - Bấm **`Xác nhận đã thanh toán (15.100.000đ) — Demo`** → trạng thái chuyển sang **`Đã thanh toán` (`BB08`)**.
+   - Bấm **`Tôi đã hoàn tất thanh toán (15.100.000đ)`** → trạng thái chuyển sang **`Đã thanh toán` (`BB08`)**.
 7. *(Demo nhanh ngoại lệ `8a` và `9a`)*:
    - **`8a` (hết chỗ đồng thời):** mở Demo Switcher → bật *"Giả lập hết chỗ khi chốt đơn"* → đặt thêm 1 đơn tới Bước 3 bấm Xác nhận → hệ thống chặn tạo đơn và báo số chỗ vừa thay đổi.
    - **`9a` (quá hạn 24h):** tạo 1 đơn để ở trạng thái `Chờ thanh toán` → mở Demo Switcher → bấm *"Giả lập hết 24h → Hủy & hoàn chỗ (9a)"* → đơn tự hủy và hoàn lại chỗ cho `DN01`.
@@ -91,8 +94,8 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
    - Nhập nhận xét ≥ 20 ký tự (có thể chọn đính kèm ảnh từ máy), giữ 5 sao → bấm **`Gửi đánh giá công khai`**.
    - Đánh giá xuất hiện ngay với nhãn **`Đã đi tour · Công khai`**, số lượt của `DN01` tăng **`36 → 37`**.
 4. Mở Demo Switcher → chuyển vai trò sang **`Anh Minh (NV03)`** → vào **`Đánh giá & Phản hồi`** (`admin/reviews.html`).
-   - Bấm **`Phản hồi công khai (S-1)`** dưới đánh giá mới để gửi lời cảm ơn (chỉ rõ **nội dung gốc của khách không có nút sửa**).
-   - *(Demo `S-2`)*: thử bấm **`Ẩn đánh giá vi phạm (S-2)`** trên 1 đánh giá khác → hộp thoại bắt buộc nhập **lý do ẩn**, sau khi ẩn thì điểm TB tour tự tính lại và khách thấy lý do trong `my-trips.html`.
+   - Bấm **`Phản hồi công khai`** dưới đánh giá mới để gửi lời cảm ơn (chỉ rõ **nội dung gốc của khách không có nút sửa**).
+   - *(Demo `S-2`)*: thử bấm **`Ẩn đánh giá vi phạm`** trên 1 đánh giá khác → hộp thoại bắt buộc nhập **lý do ẩn**, sau khi ẩn thì điểm TB tour tự tính lại và khách thấy lý do trong `my-trips.html`.
 
 ### Kịch bản 5.5 — `UC05`: Quản lý nội dung tour, checklist công khai & xem trước
 1. Đang ở vai trò **`Anh Minh (NV03)`**, mở **`Quản trị tour`** (`admin/tours.html`).
@@ -101,7 +104,7 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
 4. *(Demo ngoại lệ `UC02 1a`)*: mở `tour-detail.html?ma=NT01` (tour đang ẩn) → hệ thống hiện banner ngừng kinh doanh và gợi ý các tour tương tự.
 5. Bấm **`+ Thêm tour mới`** (`admin/tour-editor.html`):
    - *(Demo ngoại lệ `S-1.6a`)*: thử nhập mỗi mã `DN04` rồi bấm **`Công khai tour`** → cột phải **Checklist 7 điều kiện** báo đỏ các mục thiếu và hệ thống tự động **giữ ở trạng thái `Nháp`**.
-   - Bấm **`Điền mẫu DN04 (Kịch bản 5.5)`** → toàn bộ 7/7 tiêu chí chuyển **xanh**.
+   - Mở nút tròn nhỏ góc dưới bên phải → bấm **`Điền nhanh mẫu tour DN04`** → toàn bộ 7/7 tiêu chí chuyển **xanh**.
    - Bấm **`Xem trước`** → mở modal hiển thị **đúng giao diện khách sẽ thấy (`S-1.5`)** kèm banner xem trước.
    - Đóng modal và bấm **`Công khai tour`** → bấm link **`Mở trang công khai →`** → **`DN04`** xuất hiện trên `tours.html` và trang chi tiết hiển thị **`"Chưa có đánh giá"` (`UC02 6a`)** thay vì `0`.
 6. *(Demo responsive mobile)*: nhấn `F12` → bật giả lập điện thoại (`375×812`) trên `tours.html` và `tour-detail.html?ma=DN01` để trình bày bảng đợt khởi hành tự chuyển thành **thẻ xếp chồng (stacked cards)**, menu mobile popover và không tràn cuộn ngang.

@@ -18,14 +18,14 @@
     <nav class="breadcrumb" aria-label="Đường dẫn">
       <a href="index.html">Trang chủ</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">Chuyến đi của tôi (UC04)</span>
+      <span aria-current="page">Chuyến đi của tôi</span>
     </nav>
 
     <div class="section-head">
       <div>
         <h1>Chuyến đi của tôi</h1>
         <p class="text-sm text-muted mt-2">
-          Theo dõi trạng thái đơn đặt tour (máy trạng thái Hình 6.1), thanh toán tiếp trong 24 giờ và đánh giá chuyến đi đã hoàn thành.
+          Theo dõi trạng thái đơn đặt tour, thanh toán trong thời hạn giữ chỗ 24 giờ và đánh giá chuyến đi đã hoàn thành.
         </p>
       </div>
       <a href="tours.html" class="btn btn-outline btn-sm">Tìm thêm tour mới</a>
@@ -36,7 +36,7 @@
 
   <dialog id="review-dialog" closedby="none" aria-labelledby="review-dialog-title">
     <div class="dialog-head">
-      <h1 id="review-dialog-title">Đánh giá chuyến đi (UC04)</h1>
+      <h1 id="review-dialog-title">Đánh giá chuyến đi</h1>
       <button type="button" class="dialog-close" id="close-review-dialog" aria-label="Đóng biểu mẫu đánh giá">
         <span class="svg-icon" style="--icon-img: var(--icon-x); --icon-size: 1.1rem;" aria-hidden="true"></span>
       </button>
@@ -72,14 +72,14 @@
 
         <div class="field">
           <label for="review-comment">Nhận xét chi tiết <span class="required-mark">*</span></label>
-          <span class="hint">Tối thiểu 20 ký tự (BB10). Đánh giá sẽ hiển thị công khai kèm nhãn "Đã đi tour".</span>
+          <span class="hint">Tối thiểu 20 ký tự. Đánh giá sẽ hiển thị công khai kèm nhãn "Đã đi tour".</span>
           <textarea id="review-comment" name="nhan_xet" minlength="20" required placeholder="Chia sẻ trải nghiệm thực tế của bạn về chuyến đi..."></textarea>
           <span id="review-char-count" class="text-xs text-muted tabular-nums">0 / 20 ký tự tối thiểu</span>
         </div>
 
         <div class="field">
           <label for="review-photos-input">Đính kèm ảnh thực tế (tùy chọn, tối đa 5 ảnh)</label>
-          <span class="hint">Chỉ hỗ trợ định dạng JPG, PNG, WebP (≤ 5MB/ảnh — ngoại lệ 5a).</span>
+          <span class="hint">Chỉ hỗ trợ định dạng JPG, PNG, WebP (tối đa 5MB/ảnh).</span>
           <input type="file" id="review-photos-input" accept="image/jpeg,image/png,image/webp" multiple>
           <div id="review-photos-preview" class="review-photos mt-2"></div>
         </div>

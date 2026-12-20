@@ -97,7 +97,7 @@ function updateChecklist() {
   const check = evaluatePublishChecklist(draft);
   clear(checklistMount);
   checklistMount.append(
-    el('h2', { style: { 'font-size': '1rem' }, text: 'Điều kiện công khai tour (S-1.6)' }),
+    el('h2', { style: { 'font-size': '1rem' }, text: 'Điều kiện công khai tour' }),
     el('p', {
       className: 'text-xs text-muted',
       text: check.ready
@@ -180,11 +180,22 @@ function render() {
   const session = getSession();
   if (session.role !== 'STAFF') {
     const ret = encodeURIComponent(window.location.href);
+    const isGuest = session.role === 'GUEST';
     root.append(
       el('div', { className: 'empty-state' }, [
-        el('strong', { text: 'Cần quyền Nhân viên điều hành (NV03)' }),
-        el('p', { text: 'Vui lòng chuyển sang tài khoản Anh Minh (NV03) trong Demo Switcher hoặc đăng nhập để biên soạn tour.' }),
-        el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập quản trị' }),
+        el('strong', {
+          text: isGuest
+            ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ'
+            : 'Tài khoản hiện tại không có quyền truy cập dịch vụ này',
+        }),
+        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } },
+          isGuest
+            ? [el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập' })]
+            : [
+                el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Chuyển tài khoản' }),
+                el('a', { href: '../index.html', className: 'btn btn-outline', text: 'Về trang chủ' }),
+              ],
+        ),
       ]),
     );
     return;
@@ -207,19 +218,6 @@ function render() {
       stBadge,
     ]),
     el('div', { className: 'flex flex-wrap gap-2' }, [
-      !draft.id
-        ? el('button', {
-            type: 'button',
-            className: 'btn btn-outline btn-sm',
-            text: 'Điền mẫu DN04 (Kịch bản 5.5)',
-            onClick: () => {
-              draft = { ...JSON.parse(JSON.stringify(DN04_TEMPLATE)), id: null, trang_thai: 'NHAP' };
-              alertMsg = 'Đã điền dữ liệu mẫu DN04 (Đà Nẵng – Cù Lao Chàm – Hội An). Hãy thử bấm "Xem trước" hoặc "Công khai tour"!';
-              alertVariant = 'info';
-              render();
-            },
-          })
-        : null,
       el('button', { type: 'button', className: 'btn btn-secondary btn-sm', onClick: () => handleSave(false) }, 'Lưu nháp'),
       el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: openPreview }, [icon('eye', '1em'), 'Xem trước']),
       el('button', { type: 'button', className: 'btn btn-accent btn-sm', onClick: () => handleSave(true) }, 'Công khai tour'),
@@ -248,7 +246,7 @@ function render() {
     el('h2', { style: { 'font-size': '1.15rem' }, text: '1. Thông tin chung' }),
     el('div', { className: 'form-grid-3' }, [
       el('div', { className: 'field' }, [
-        el('label', { for: 'ed-code', text: 'Mã tour (BB01) *' }),
+        el('label', { for: 'ed-code', text: 'Mã tour *' }),
         el('input', {
           type: 'text', id: 'ed-code', value: draft.ma_tour, placeholder: 'vd: DN04',
           onInput: (e) => { draft.ma_tour = e.target.value.toUpperCase(); updateChecklist(); },
@@ -278,7 +276,7 @@ function render() {
     ]),
     el('div', { className: 'form-grid-3' }, [
       el('div', { className: 'field' }, [
-        el('label', { for: 'ed-days', text: 'Số ngày (BB02) *' }),
+        el('label', { for: 'ed-days', text: 'Số ngày *' }),
         el('input', {
           type: 'number', id: 'ed-days', min: '1', value: String(draft.so_ngay),
           onInput: (e) => { draft.so_ngay = Number(e.target.value) || 1; updateChecklist(); },
@@ -425,14 +423,14 @@ function render() {
         if (!isImg && !isVid) {
           mediaErrorEl.hidden = false;
           clear(mediaErrorEl);
-          mediaErrorEl.append(icon('alert', '1.1em'), `Tệp "${file.name}" sai định dạng. Chỉ hỗ trợ JPG/PNG/WebP hoặc MP4/WebM (Ngoại lệ S-1.2a).`);
+          mediaErrorEl.append(icon('alert', '1.1em'), `Tệp "${file.name}" sai định dạng. Chỉ hỗ trợ JPG/PNG/WebP hoặc MP4/WebM.`);
           continue;
         }
         const limitMb = isVid ? 20 : 5;
         if (file.size > limitMb * 1024 * 1024) {
           mediaErrorEl.hidden = false;
           clear(mediaErrorEl);
-          mediaErrorEl.append(icon('alert', '1.1em'), `Tệp "${file.name}" quá dung lượng tối đa ${limitMb}MB (Ngoại lệ S-1.2a).`);
+          mediaErrorEl.append(icon('alert', '1.1em'), `Tệp "${file.name}" quá dung lượng tối đa ${limitMb}MB.`);
           continue;
         }
         const reader = new FileReader();
@@ -655,8 +653,8 @@ function render() {
   const secDepartures = el('section', { className: 'card card-pad', style: { display: 'grid', gap: 'var(--space-4)' } }, [
     el('div', { className: 'flex flex-wrap justify-between items-center gap-2' }, [
       el('div', {}, [
-        el('h2', { style: { 'font-size': '1.15rem' }, text: '5. Quản lý đợt khởi hành & bảng giá (S-3)' }),
-        el('p', { className: 'text-xs text-muted mt-2', text: 'Thay đổi giá chỉ áp dụng cho đơn đặt mới; đơn đã tạo giữ nguyên giá đã chốt (S-2).' }),
+        el('h2', { style: { 'font-size': '1.15rem' }, text: '5. Quản lý đợt khởi hành & bảng giá' }),
+        el('p', { className: 'text-xs text-muted mt-2', text: 'Thay đổi giá chỉ áp dụng cho đơn đặt mới; đơn đã tạo giữ nguyên giá đã chốt.' }),
       ]),
       el('button', {
         type: 'button',
@@ -692,3 +690,14 @@ function render() {
 }
 
 render();
+
+window.addEventListener('lv:demo-fill-dn04', () => {
+  if (getSession().role !== 'STAFF') {
+    showToast('Vui lòng đăng nhập trước khi sử dụng tiện ích này.', 'warn');
+    return;
+  }
+  draft = { ...JSON.parse(JSON.stringify(DN04_TEMPLATE)), id: null, trang_thai: 'NHAP' };
+  alertMsg = 'Đã điền dữ liệu mẫu DN04 (Đà Nẵng – Cù Lao Chàm – Hội An). Bạn có thể xem trước hoặc công khai tour.';
+  alertVariant = 'info';
+  render();
+});
