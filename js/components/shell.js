@@ -6,12 +6,38 @@ import {
   switchRoleDemo,
   getDemoFlags,
   toggleDemoFlag,
-  demoPayLatestPendingOrder,
-  demoExpirePendingOrder,
-  demoCompleteLatestPaidOrder,
+  getAppNow,
+  setAppTime,
+  shiftAppTime,
+  resetAppClock,
   resetSeed,
   getPendingReviewCount,
 } from '../store/lv-store.js';
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function formatHeaderClock(d) {
+  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function formatPanelClock(d) {
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())} · ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+function toDatetimeLocalValue(d) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function summarizeClockShift(now, summary) {
+  const parts = [];
+  if (summary?.expired) parts.push(`${summary.expired} đơn quá hạn 24h đã hủy & hoàn chỗ`);
+  if (summary?.started) parts.push(`${summary.started} đơn chuyển sang Đang diễn ra`);
+  if (summary?.completed) parts.push(`${summary.completed} đơn đã Hoàn thành`);
+  const base = `Đã đặt đồng hồ: ${formatHeaderClock(now)}`;
+  return parts.length > 0 ? `${base} (${parts.join('; ')})` : base;
+}
 import { showToast } from './toast.js';
 import { initFormValidation } from '../utils/validation.js';
 
@@ -37,6 +63,17 @@ function buildHeader(prefix) {
       el('small', { text: 'Du lịch minh bạch' }),
     ]),
   ]);
+
+  const now = getAppNow();
+  const clockPill = el('time', {
+    id: 'lv-app-clock',
+    className: 'app-clock-pill',
+    datetime: now.toISOString(),
+    'aria-label': 'Thời gian hệ thống',
+    title: 'Ngày giờ hệ thống hiện tại',
+  }, [icon('clock', '0.9em'), el('span', { id: 'lv-app-clock-text', text: formatHeaderClock(now) })]);
+
+  const headerLeft = el('div', { className: 'header-left' }, [logo, clockPill]);
 
   const menuBtn = el('button', {
     type: 'button',
@@ -117,7 +154,7 @@ function buildHeader(prefix) {
   menuList.setAttribute('popover', 'auto');
 
   const nav = el('nav', { className: 'site-nav', 'aria-label': 'Điều hướng chính' }, [menuBtn, menuList]);
-  const inner = el('div', { className: 'header-inner' }, [logo, nav]);
+  const inner = el('div', { className: 'header-inner' }, [headerLeft, nav]);
   const header = el('header', { className: 'site-header' }, [inner]);
 
   // Modern Web Guidance `navbar`: measure inline fit via ResizeObserver
@@ -222,6 +259,7 @@ function buildDemoSwitcher(prefix) {
     el('button', {
       type: 'button',
       className: 'demo-role-btn',
+      'data-demo-role': role,
       'aria-pressed': String(session.role === role),
       onClick: () => {
         switchRoleDemo(role);
@@ -236,23 +274,25 @@ function buildDemoSwitcher(prefix) {
   const soldOutToggle = el('label', { className: 'check-label' }, [
     el('input', {
       type: 'checkbox',
+      id: 'demo-flag-soldout',
       checked: flags.simulateSoldOutOnConfirm,
       onChange: (e) => {
         toggleDemoFlag('simulateSoldOutOnConfirm', e.target.checked);
         showToast(
           e.target.checked
-            ? 'Sẽ giả lập hết chỗ ở lần xác nhận đặt tour kế tiếp (UC03 8a).'
+            ? 'Sẽ giả lập hết chỗ ở lần xác nhận đặt tour kế tiếp.'
             : 'Đã tắt giả lập hết chỗ đồng thời.',
           'warn',
         );
       },
     }),
-    el('span', { className: 'text-xs', text: 'Giả lập hết chỗ khi chốt đơn (UC03 8a)' }),
+    el('span', { className: 'text-xs', text: 'Giả lập hết chỗ khi chốt đơn' }),
   ]);
 
   const offlineMapToggle = el('label', { className: 'check-label' }, [
     el('input', {
       type: 'checkbox',
+      id: 'demo-flag-offline',
       checked: flags.forceOfflineMap,
       onChange: (e) => {
         toggleDemoFlag('forceOfflineMap', e.target.checked);
@@ -299,10 +339,65 @@ function buildDemoSwitcher(prefix) {
     );
   }
 
+  const currentNow = getAppNow();
+  const clockInput = el('input', {
+    type: 'datetime-local',
+    id: 'demo-clock-input',
+    value: toDatetimeLocalValue(currentNow),
+    'aria-label': 'Chọn ngày giờ hệ thống',
+  });
+
+  const handleClockResult = (res) => {
+    if (!res?.ok) {
+      showToast(res?.error || 'Không thể đổi thời gian.', 'danger');
+      return;
+    }
+    const variant = res.summary?.expired ? 'warn' : res.summary?.completed || res.summary?.started ? 'ok' : 'info';
+    showToast(summarizeClockShift(res.now, res.summary), variant, 4500);
+  };
+
   panel.append(...[
     el('div', { className: 'demo-panel-head' }, [
-      el('h2', { id: 'demo-panel-title', text: 'Điều khiển Demo (PTTKHT)' }),
+      el('h2', { id: 'demo-panel-title', text: 'Công cụ kiểm thử nhanh' }),
       closeBtn,
+    ]),
+    el('div', {}, [
+      el('div', { className: 'demo-section-label', text: 'Đồng hồ hệ thống & Dịch chuyển thời gian' }),
+      el('div', { className: 'demo-btn-group' }, [
+        el('div', { className: 'demo-clock-box' }, [
+          el('span', { text: 'Hiện tại' }),
+          el('strong', { id: 'demo-clock-live', className: 'tabular-nums', text: formatPanelClock(currentNow) }),
+        ]),
+        el('div', { className: 'demo-clock-row' }, [
+          clockInput,
+          el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-sm',
+            text: 'Đặt',
+            onClick: () => {
+              const val = clockInput.value;
+              if (!val) return;
+              handleClockResult(setAppTime(`${val}:59`));
+            },
+          }),
+        ]),
+        el('div', { className: 'demo-quick-grid' }, [
+          ...[1, 2, 3, 5].map((days) =>
+            el('button', {
+              type: 'button',
+              className: 'btn btn-secondary btn-sm',
+              text: `+${days} ngày`,
+              onClick: () => handleClockResult(shiftAppTime({ days })),
+            }),
+          ),
+        ]),
+        el('button', {
+          type: 'button',
+          className: 'btn btn-ghost btn-sm w-full',
+          text: 'Về mốc 20/11/2026 (09:00)',
+          onClick: () => handleClockResult(resetAppClock()),
+        }),
+      ]),
     ]),
     el('div', {}, [
       el('div', { className: 'demo-section-label', text: 'Chuyển nhanh vai trò' }),
@@ -319,41 +414,6 @@ function buildDemoSwitcher(prefix) {
         ])
       : null,
     el('div', {}, [
-      el('div', { className: 'demo-section-label', text: 'Kích hoạt máy trạng thái đơn (Hình 6.1)' }),
-      el('div', { className: 'demo-btn-group' }, [
-        el('button', {
-          type: 'button',
-          className: 'btn btn-secondary btn-sm w-full',
-          text: 'Ghi nhận thanh toán đơn chờ gần nhất',
-          onClick: () => {
-            const res = demoPayLatestPendingOrder();
-            if (!res.ok) showToast(res.error, 'warn');
-            else showToast(`Đơn ${res.order.ma_don} đã chuyển sang "Đã thanh toán".`, 'ok');
-          },
-        }),
-        el('button', {
-          type: 'button',
-          className: 'btn btn-secondary btn-sm w-full',
-          text: 'Giả lập hết 24h → Hủy & hoàn chỗ (9a)',
-          onClick: () => {
-            const res = demoExpirePendingOrder();
-            if (!res.ok) showToast(res.error, 'warn');
-            else showToast(`Đơn ${res.ma_don} quá hạn 24h → Đã hủy và hoàn lại chỗ!`, 'warn');
-          },
-        }),
-        el('button', {
-          type: 'button',
-          className: 'btn btn-secondary btn-sm w-full',
-          text: 'Kết thúc chuyến đi → Mở đánh giá',
-          onClick: () => {
-            const res = demoCompleteLatestPaidOrder();
-            if (!res.ok) showToast(res.error, 'warn');
-            else showToast(`Đơn ${res.ma_don} đã chuyển sang "Hoàn thành — Chưa đánh giá".`, 'ok');
-          },
-        }),
-      ]),
-    ]),
-    el('div', {}, [
       el('div', { className: 'demo-section-label', text: 'Tình huống đặc biệt' }),
       soldOutToggle,
       offlineMapToggle,
@@ -361,10 +421,10 @@ function buildDemoSwitcher(prefix) {
     el('button', {
       type: 'button',
       className: 'btn btn-danger-outline btn-sm w-full',
-      text: 'Đặt lại dữ liệu gốc Chương 5',
+      text: 'Đặt lại dữ liệu gốc',
       onClick: () => {
         resetSeed();
-        showToast('Đã khôi phục dữ liệu mẫu gốc Chương 5.', 'ok');
+        showToast('Đã khôi phục dữ liệu mẫu gốc (20/11/2026).', 'ok');
         window.location.href = `${prefix}index.html`;
       },
     }),
@@ -447,10 +507,48 @@ export function mountShell() {
 
   initFormValidation();
 
+  const syncClockDisplay = (syncInput = false) => {
+    const now = getAppNow();
+    const headerClock = document.getElementById('lv-app-clock');
+    const headerClockText = document.getElementById('lv-app-clock-text');
+    if (headerClock) headerClock.setAttribute('datetime', now.toISOString());
+    if (headerClockText) headerClockText.textContent = formatHeaderClock(now);
+
+    const panelClock = document.getElementById('demo-clock-live');
+    if (panelClock) panelClock.textContent = formatPanelClock(now);
+
+    if (syncInput) {
+      const inputEl = document.getElementById('demo-clock-input');
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = toDatetimeLocalValue(now);
+      }
+    }
+  };
+
+  const syncDemoPanelControls = () => {
+    const session = getSession();
+    const flags = getDemoFlags();
+    document.querySelectorAll('.demo-role-btn[data-demo-role]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.demoRole === session.role));
+    });
+    const soldOutEl = document.getElementById('demo-flag-soldout');
+    if (soldOutEl) soldOutEl.checked = Boolean(flags.simulateSoldOutOnConfirm);
+    const offlineEl = document.getElementById('demo-flag-offline');
+    if (offlineEl) offlineEl.checked = Boolean(flags.forceOfflineMap);
+    syncClockDisplay(true);
+  };
+
+  if (!window.__lvClockInterval) {
+    window.__lvClockInterval = setInterval(() => syncClockDisplay(false), 1000);
+  }
+
+  window.addEventListener('lv:clock-change', () => {
+    syncClockDisplay(true);
+  });
+
   window.addEventListener('lv:state-change', () => {
     const oldHeader = document.querySelector('.site-header');
     if (oldHeader) oldHeader.replaceWith(buildHeader(prefix));
-    const oldDemo = document.querySelector('.demo-switcher-root');
-    if (oldDemo) oldDemo.replaceWith(buildDemoSwitcher(prefix));
+    syncDemoPanelControls();
   });
 }

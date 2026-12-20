@@ -147,7 +147,7 @@ function render() {
         el('span', { className: 'text-xs text-muted tabular-nums', text: formatDateTimeVN(r.ngay_gui) }),
       ]),
       el('p', { className: 'text-xs text-muted' }, [
-        `Tour: ${r.tour?.ten || '—'} · Mã đơn: ${r.order?.ma_don || '—'} · `,
+        `Tour: ${r.tour?.ten || '—'} · Mã đơn: ${r.order?.ma_don || r.ma_don_tham_chieu || '—'} · `,
         el('strong', { text: `${r.so_sao}/5 sao` }),
         ` (HDV ${r.diem_huong_dan_vien}, Lưu trú ${r.diem_luu_tru}, Ăn uống ${r.diem_an_uong}, Lịch trình ${r.diem_lich_trinh})`,
       ]),

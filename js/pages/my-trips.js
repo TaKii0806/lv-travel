@@ -1,5 +1,5 @@
 import { mountShell } from '../components/shell.js';
-import { getSession, getMyOrders, submitReview } from '../store/lv-store.js';
+import { getSession, getMyOrders, submitReview, getAppNowMs } from '../store/lv-store.js';
 import { el, clear, icon, badge, bindDialogLightDismiss } from '../utils/dom.js';
 import { formatVND, formatDateVN, formatDateTimeVN, formatCountdown, assetUrl } from '../utils/format.js';
 import { showToast } from '../components/toast.js';
@@ -164,6 +164,7 @@ reviewForm.addEventListener('submit', (e) => {
 function statusBadge(order) {
   if (order.trang_thai === 'CHO_THANH_TOAN') return badge('Chờ thanh toán', 'warn', 'clock');
   if (order.trang_thai === 'DA_THANH_TOAN') return badge('Đã thanh toán', 'ok', 'check');
+  if (order.trang_thai === 'DANG_DIEN_RA') return badge('Đang diễn ra', 'info', 'plane');
   if (order.trang_thai === 'DA_HUY') return badge('Đã hủy', 'danger', 'x');
   if (order.trang_thai === 'HOAN_THANH') {
     return order.review
@@ -209,6 +210,7 @@ function render() {
     ['ALL', `Tất cả (${allOrders.length})`],
     ['CHO_THANH_TOAN', `Chờ thanh toán (${allOrders.filter((o) => o.trang_thai === 'CHO_THANH_TOAN').length})`],
     ['DA_THANH_TOAN', `Đã thanh toán (${allOrders.filter((o) => o.trang_thai === 'DA_THANH_TOAN').length})`],
+    ['DANG_DIEN_RA', `Đang diễn ra (${allOrders.filter((o) => o.trang_thai === 'DANG_DIEN_RA').length})`],
     ['HOAN_THANH', `Hoàn thành (${allOrders.filter((o) => o.trang_thai === 'HOAN_THANH').length})`],
     ['DA_HUY', `Đã hủy (${allOrders.filter((o) => o.trang_thai === 'DA_HUY').length})`],
   ];
@@ -247,7 +249,7 @@ function render() {
     if (order.trang_thai === 'CHO_THANH_TOAN') {
       const cdSpan = el('span', { className: 'text-xs font-semibold tabular-nums text-danger' });
       const tick = () => {
-        const cd = formatCountdown(order.han_thanh_toan);
+        const cd = formatCountdown(order.han_thanh_toan, getAppNowMs());
         cdSpan.textContent = `Còn lại: ${cd.label}`;
         if (cd.expired) render();
       };
@@ -265,6 +267,11 @@ function render() {
           text: 'Viết đánh giá',
           onClick: () => openReviewModal(order),
         }),
+      );
+    } else if (order.trang_thai === 'DANG_DIEN_RA') {
+      actionsCol.append(
+        el('span', { className: 'text-xs text-muted', text: 'Chuyến đi đang diễn ra — mở đánh giá sau khi kết thúc' }),
+        el('button', { type: 'button', className: 'btn btn-secondary btn-sm', disabled: true, text: 'Chưa thể đánh giá' }),
       );
     } else if (order.trang_thai === 'DA_THANH_TOAN') {
       actionsCol.append(

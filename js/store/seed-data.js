@@ -2,11 +2,16 @@
  * Dữ liệu khởi tạo bám sát Chương 5 báo cáo LV Travel & lược đồ 14 bảng Mục 9.4.
  */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+export const DEFAULT_APP_TIME = '2026-11-20T09:00:00';
 
 export function createSeedState() {
   return {
     version: SCHEMA_VERSION,
+    clock: {
+      baseAppMs: new Date(DEFAULT_APP_TIME).getTime(),
+      baseRealMs: Date.now(),
+    },
     session: {
       role: 'GUEST', // 'GUEST' | 'CUSTOMER' | 'STAFF'
       userId: null,
@@ -107,11 +112,7 @@ export function createSeedState() {
         thoi_diem_cap_nhat: '2026-10-30T14:20:00',
         diem_den_id: 'dd1',
         nhan_vien_id: 'nv1',
-        // Nền thống kê lịch sử để khớp đúng 36 đánh giá / 4.7★ trong Chương 5
-        base_review_stats: {
-          distribution: { 5: 25, 4: 8, 3: 1, 2: 0, 1: 0 }, // 34 lượt nền + g1(5★) + g2(4★) = 36 lượt, TB 4.7
-          avgCriteria: { hdv: 4.8, luu_tru: 4.6, an_uong: 4.5, lich_trinh: 4.8 },
-        },
+        base_review_stats: null,
       },
       {
         id: 't2',
@@ -143,10 +144,7 @@ export function createSeedState() {
         thoi_diem_cap_nhat: '2026-10-28T09:15:00',
         diem_den_id: 'dd1',
         nhan_vien_id: 'nv1',
-        base_review_stats: {
-          distribution: { 5: 12, 4: 8, 3: 1, 2: 0, 1: 0 }, // + 1 review 4★ = 22 lượt, 4.5★
-          avgCriteria: { hdv: 4.6, luu_tru: 4.4, an_uong: 4.5, lich_trinh: 4.5 },
-        },
+        base_review_stats: null,
       },
       {
         id: 't3',
@@ -178,10 +176,7 @@ export function createSeedState() {
         thoi_diem_cap_nhat: '2026-10-29T16:00:00',
         diem_den_id: 'dd1',
         nhan_vien_id: 'nv1',
-        base_review_stats: {
-          distribution: { 5: 14, 4: 3, 3: 0, 2: 0, 1: 0 }, // 17 lượt, 4.8★
-          avgCriteria: { hdv: 4.8, luu_tru: 4.9, an_uong: 4.7, lich_trinh: 4.8 },
-        },
+        base_review_stats: null,
       },
       {
         id: 't4',
@@ -213,10 +208,7 @@ export function createSeedState() {
         thoi_diem_cap_nhat: '2026-10-25T11:30:00',
         diem_den_id: 'dd2',
         nhan_vien_id: 'nv1',
-        base_review_stats: {
-          distribution: { 5: 15, 4: 7, 3: 1, 2: 0, 1: 0 }, // 23 lượt, 4.6★
-          avgCriteria: { hdv: 4.7, luu_tru: 4.5, an_uong: 4.6, lich_trinh: 4.6 },
-        },
+        base_review_stats: null,
       },
       {
         id: 't5',
@@ -248,10 +240,7 @@ export function createSeedState() {
         thoi_diem_cap_nhat: '2026-10-27T10:10:00',
         diem_den_id: 'dd3',
         nhan_vien_id: 'nv1',
-        base_review_stats: {
-          distribution: { 5: 19, 4: 6, 3: 1, 2: 0, 1: 0 }, // 26 lượt, 4.7★
-          avgCriteria: { hdv: 4.8, luu_tru: 4.6, an_uong: 4.7, lich_trinh: 4.7 },
-        },
+        base_review_stats: null,
       },
       {
         id: 't6',
@@ -283,10 +272,7 @@ export function createSeedState() {
         thoi_diem_cap_nhat: '2026-10-26T08:45:00',
         diem_den_id: 'dd4',
         nhan_vien_id: 'nv1',
-        base_review_stats: {
-          distribution: { 5: 10, 4: 7, 3: 1, 2: 0, 1: 0 }, // 18 lượt, 4.5★
-          avgCriteria: { hdv: 4.5, luu_tru: 4.6, an_uong: 4.4, lich_trinh: 4.5 },
-        },
+        base_review_stats: null,
       },
       {
         id: 't7',
@@ -406,56 +392,61 @@ export function createSeedState() {
       { id: 'a15', tour_id: 't7', loai: 'ANH', duong_dan: 'assets/media/dn04-culaocham.webp', chu_thich: 'Biển xanh Nha Trang', la_anh_bia: true },
     ],
     dot_khoi_hanh: [
-      // DN01
+      // DN01 (4N3Đ)
       {
-        id: 'd1', tour_id: 't1', ngay_di: '2026-11-20', ngay_ve: '2026-11-23',
+        id: 'd1', tour_id: 't1', ngay_di: '2026-11-22', ngay_ve: '2026-11-25',
         gia_nguoi_lon: 5490000, gia_tre_em: 4120000, gia_em_be: 1000000,
-        so_cho_toi_da: 30, so_cho_con_trong: 12, trang_thai: 'MO_BAN',
+        so_cho_toi_da: 30, so_cho_con_trong: 12, trang_thai: 'MO_BAN', manual_closed: false,
       },
       {
-        id: 'd4', tour_id: 't1', ngay_di: '2026-11-27', ngay_ve: '2026-11-30',
+        id: 'd4', tour_id: 't1', ngay_di: '2026-11-29', ngay_ve: '2026-12-02',
         gia_nguoi_lon: 5490000, gia_tre_em: 4120000, gia_em_be: 1000000,
-        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO',
+        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false,
       },
       {
         id: 'd_old', tour_id: 't1', ngay_di: '2026-10-10', ngay_ve: '2026-10-13',
         gia_nguoi_lon: 5290000, gia_tre_em: 3990000, gia_em_be: 950000,
-        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'DA_DONG',
+        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'DA_DONG', manual_closed: true,
       },
-      // DN02 (gần ngày 20/11 là d2 HẾT CHỖ — chuẩn kịch bản 5.1 & ngoại lệ 3b)
+      // DN02 (5N4Đ — gần ngày 20/11 là d2 HẾT CHỖ)
       {
-        id: 'd2', tour_id: 't2', ngay_di: '2026-11-21', ngay_ve: '2026-11-25',
+        id: 'd2', tour_id: 't2', ngay_di: '2026-11-22', ngay_ve: '2026-11-26',
         gia_nguoi_lon: 5990000, gia_tre_em: 4490000, gia_em_be: 1100000,
-        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO',
+        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false,
       },
-      // DN03
+      // DN03 (3N2Đ — đặt 20/11, quá hạn 21/11, đang đi 23/11, hoàn thành 25/11)
       {
-        id: 'd3', tour_id: 't3', ngay_di: '2026-11-20', ngay_ve: '2026-11-22',
+        id: 'd3', tour_id: 't3', ngay_di: '2026-11-22', ngay_ve: '2026-11-24',
         gia_nguoi_lon: 8900000, gia_tre_em: 6680000, gia_em_be: 1500000,
-        so_cho_toi_da: 20, so_cho_con_trong: 6, trang_thai: 'MO_BAN',
+        so_cho_toi_da: 20, so_cho_con_trong: 6, trang_thai: 'MO_BAN', manual_closed: false,
       },
-      // SP01
+      // SP01 (3N2Đ)
       {
-        id: 'd5', tour_id: 't4', ngay_di: '2026-11-28', ngay_ve: '2026-11-30',
+        id: 'd5', tour_id: 't4', ngay_di: '2026-11-22', ngay_ve: '2026-11-24',
         gia_nguoi_lon: 3490000, gia_tre_em: 2620000, gia_em_be: 600000,
-        so_cho_toi_da: 28, so_cho_con_trong: 14, trang_thai: 'MO_BAN',
+        so_cho_toi_da: 28, so_cho_con_trong: 14, trang_thai: 'MO_BAN', manual_closed: false,
       },
-      // PQ01
       {
-        id: 'd6', tour_id: 't5', ngay_di: '2026-12-04', ngay_ve: '2026-12-07',
-        gia_nguoi_lon: 6790000, gia_tre_em: 5090000, gia_em_be: 1200000,
-        so_cho_toi_da: 24, so_cho_con_trong: 8, trang_thai: 'MO_BAN',
+        id: 'd5b', tour_id: 't4', ngay_di: '2026-11-28', ngay_ve: '2026-11-30',
+        gia_nguoi_lon: 3490000, gia_tre_em: 2620000, gia_em_be: 600000,
+        so_cho_toi_da: 28, so_cho_con_trong: 20, trang_thai: 'MO_BAN', manual_closed: false,
       },
-      // HL01
+      // PQ01 (4N3Đ)
+      {
+        id: 'd6', tour_id: 't5', ngay_di: '2026-11-26', ngay_ve: '2026-11-29',
+        gia_nguoi_lon: 6790000, gia_tre_em: 5090000, gia_em_be: 1200000,
+        so_cho_toi_da: 24, so_cho_con_trong: 8, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      // HL01 (2N1Đ)
       {
         id: 'd7', tour_id: 't6', ngay_di: '2026-11-22', ngay_ve: '2026-11-23',
         gia_nguoi_lon: 2890000, gia_tre_em: 2150000, gia_em_be: 500000,
-        so_cho_toi_da: 30, so_cho_con_trong: 18, trang_thai: 'MO_BAN',
+        so_cho_toi_da: 30, so_cho_con_trong: 18, trang_thai: 'MO_BAN', manual_closed: false,
       },
       {
         id: 'd7_old', tour_id: 't6', ngay_di: '2026-10-18', ngay_ve: '2026-10-19',
         gia_nguoi_lon: 2790000, gia_tre_em: 2090000, gia_em_be: 450000,
-        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'DA_DONG',
+        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'DA_DONG', manual_closed: true,
       },
     ],
     don_dat_tour: [
@@ -518,41 +509,310 @@ export function createSeedState() {
       { id: 'tt_hl', don_id: 'o_lan_hl', hinh_thuc: 'Chuyển khoản', so_tien: 5580000, thoi_diem: '2026-10-12T15:25:00' },
     ],
     danh_gia: [
+      // ====== DN01 (t1) — 8 đánh giá: 5,5,5,5,4,3,2,1 (TB 3.8★) ======
       {
-        id: 'g1',
-        don_id: 'o_hung',
-        tour_id: 't1',
-        ten_khach: 'Nguyễn Mạnh Hùng',
-        so_sao: 5,
-        diem_huong_dan_vien: 5,
-        diem_luu_tru: 5,
-        diem_an_uong: 5,
-        diem_lich_trinh: 5,
+        id: 'g1', don_id: 'o_hung', tour_id: 't1', ten_khach: 'Nguyễn Mạnh Hùng',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
         nhan_xet: 'HDV nhiệt tình, lịch trình đúng như mô tả, bữa ăn phong phú và khách sạn sạch đẹp. Gia đình mình rất hài lòng.',
-        ngay_gui: '2026-10-15T19:40:00',
-        phan_hoi: 'Cảm ơn anh Hùng đã đồng hành cùng LV Travel!',
-        trang_thai: 'CONG_KHAI',
-        ly_do_an: '',
-        nguoi_phan_hoi_id: 'nv1',
-        nguoi_an_id: null,
+        ngay_gui: '2026-10-15T19:40:00', phan_hoi: 'Cảm ơn anh Hùng đã đồng hành cùng LV Travel!',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
       },
       {
-        id: 'g2',
-        don_id: 'o_g2',
-        tour_id: 't1',
-        ten_khach: 'Nguyễn Thị Lan',
-        so_sao: 4,
-        diem_huong_dan_vien: 4,
-        diem_luu_tru: 4,
-        diem_an_uong: 3,
-        diem_lich_trinh: 4,
+        id: 'g2', don_id: 'o_g2', tour_id: 't1', ten_khach: 'Nguyễn Thị Lan',
+        so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 4, diem_an_uong: 3, diem_lich_trinh: 4,
         nhan_xet: 'Khách sạn tốt, lịch trình hợp lý nhưng bữa tối ngày 2 hơi đơn điệu. Rất mong công ty cải thiện thêm.',
-        ngay_gui: '2026-10-22T20:10:00',
-        phan_hoi: '',
-        trang_thai: 'CONG_KHAI',
-        ly_do_an: '',
-        nguoi_phan_hoi_id: null,
-        nguoi_an_id: null,
+        ngay_gui: '2026-10-22T20:10:00', phan_hoi: '',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: null, nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn01_3', don_id: null, ma_don_tham_chieu: 'LV-260918-0091', tour_id: 't1', ten_khach: 'Trần Quốc Bảo',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 4, diem_lich_trinh: 5,
+        nhan_xet: 'Lên Cầu Vàng buổi sáng sớm đúng như lịch trình nên rất ít đông, chụp được nhiều ảnh đẹp. Đêm thả hoa đăng Hội An rất đáng nhớ.',
+        ngay_gui: '2026-10-08T14:25:00', phan_hoi: 'Cảm ơn anh Bảo! Rất vui khi cả gia đình có những khoảnh khắc đẹp tại Bà Nà và Hội An.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn01_4', don_id: null, ma_don_tham_chieu: 'LV-260910-0083', tour_id: 't1', ten_khach: 'Phạm Minh Anh',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Giá trọn gói rõ ràng từ đầu, không bị phát sinh chi phí ẩn nào. Khách sạn ngay gần biển Mỹ Khê đi bộ 3 phút là tới.',
+        ngay_gui: '2026-09-29T09:15:00', phan_hoi: 'LV Travel trân trọng sự tin tưởng của chị Minh Anh. Hẹn gặp lại chị trong chuyến đi tiếp theo!',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn01_5', don_id: null, ma_don_tham_chieu: 'LV-260902-0074', tour_id: 't1', ten_khach: 'Lê Thu Hà',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 4, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Bữa trưa buffet trên Bà Nà nhiều món hợp khẩu vị cả người lớn lẫn trẻ con. Hướng dẫn viên chăm sóc đoàn lớn tuổi rất chu đáo.',
+        ngay_gui: '2026-09-19T18:50:00', phan_hoi: 'Cảm ơn chị Thu Hà đã dành lời khen cho đội ngũ hướng dẫn viên của LV Travel.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn01_6', don_id: null, ma_don_tham_chieu: 'LV-260825-0061', tour_id: 't1', ten_khach: 'Vũ Đức Thịnh',
+        so_sao: 3, diem_huong_dan_vien: 4, diem_luu_tru: 3, diem_an_uong: 3, diem_lich_trinh: 3,
+        nhan_xet: 'Điểm tham quan đẹp nhưng thời gian ở Phố cổ Hội An hơi gấp, chưa kịp đi hết các quán cà phê. Phòng khách sạn cách âm ở mức trung bình.',
+        ngay_gui: '2026-09-11T11:30:00', phan_hoi: 'Cảm ơn anh Thịnh đã góp ý. Chúng tôi đã bổ sung thêm 45 phút tự do tại Hội An cho các đợt khởi hành từ tháng 11.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn01_7', don_id: null, ma_don_tham_chieu: 'LV-260818-0049', tour_id: 't1', ten_khach: 'Đỗ Hoàng Nam',
+        so_sao: 2, diem_huong_dan_vien: 2, diem_luu_tru: 3, diem_an_uong: 2, diem_lich_trinh: 2,
+        nhan_xet: 'Đoàn bị trễ giờ xe đón ở sân bay gần 40 phút và quán ăn trưa ngày 3 phục vụ chậm khiến lịch buổi chiều bị dồn ép.',
+        ngay_gui: '2026-09-02T16:05:00', phan_hoi: 'LV Travel chân thành xin lỗi anh Nam về sự chậm trễ này. Chúng tôi đã làm việc lại với nhà xe và đổi nhà hàng đối tác ngày 3.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn01_8', don_id: null, ma_don_tham_chieu: 'LV-260810-0038', tour_id: 't1', ten_khach: 'Hoàng Văn Kiên',
+        so_sao: 1, diem_huong_dan_vien: 1, diem_luu_tru: 2, diem_an_uong: 1, diem_lich_trinh: 1,
+        nhan_xet: 'Trải nghiệm rất thất vọng: ngày đi Bà Nà mưa lớn không có phương án thay thế hợp lý, điều hòa phòng khách sạn hỏng đến tận nửa đêm mới sửa xong.',
+        ngay_gui: '2026-08-22T21:15:00', phan_hoi: 'Rất xin lỗi anh Kiên vì trải nghiệm không mong muốn. Bộ phận CSKH đã liên hệ hỗ trợ bồi hoàn và nâng cấp tiêu chuẩn kiểm tra phòng trước khi nhận khách.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+
+      // ====== DN02 (t2) — 5 đánh giá: 5,4,3,2,1 (TB 3.0★) ======
+      {
+        id: 'g_dn02_1', don_id: null, ma_don_tham_chieu: 'LV-261014-0136', tour_id: 't2', ten_khach: 'Bùi Thị Thanh',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 4, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Hành trình qua Đà Nẵng – Huế – Phong Nha rất giàu trải nghiệm văn hóa. Thuyết minh của HDV tại Đại Nội Huế cực kỳ cuốn hút.',
+        ngay_gui: '2026-11-04T10:20:00', phan_hoi: 'Cảm ơn chị Thanh! Rất vui khi chị hài lòng với chuyến hành trình di sản miền Trung.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn02_2', don_id: null, ma_don_tham_chieu: 'LV-260928-0105', tour_id: 't2', ten_khach: 'Ngô Minh Quân',
+        so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 4, diem_an_uong: 4, diem_lich_trinh: 4,
+        nhan_xet: 'Động Phong Nha rất đẹp, đi thuyền thư giãn. Chỉ hơi tiếc quãng đường di chuyển từ Huế ra Quảng Bình khá dài trong ngày.',
+        ngay_gui: '2026-10-16T15:40:00', phan_hoi: 'Cảm ơn anh Quân đã chia sẻ cảm nhận thực tế để các khách hàng sau dễ chuẩn bị thể lực.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn02_3', don_id: null, ma_don_tham_chieu: 'LV-260914-0088', tour_id: 't2', ten_khach: 'Đinh Ngọc Mai',
+        so_sao: 3, diem_huong_dan_vien: 3, diem_luu_tru: 3, diem_an_uong: 3, diem_lich_trinh: 3,
+        nhan_xet: 'Khách sạn ở Huế hơi cũ so với ở Đà Nẵng. Đồ ăn ổn nhưng không thực sự nổi bật, lịch trình di chuyển nhiều nên hơi mệt.',
+        ngay_gui: '2026-09-26T17:10:00', phan_hoi: 'Cảm ơn chị Mai. LV Travel đang rà soát lại danh sách khách sạn 4 sao tại Huế để nâng cấp chất lượng lưu trú.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn02_4', don_id: null, ma_don_tham_chieu: 'LV-260829-0065', tour_id: 't2', ten_khach: 'Lý Gia Huy',
+        so_sao: 2, diem_huong_dan_vien: 2, diem_luu_tru: 2, diem_an_uong: 3, diem_lich_trinh: 2,
+        nhan_xet: 'Xe chạy qua đèo Hải Vân không dừng nghỉ đủ lâu để chụp ảnh như tư vấn ban đầu, về tới khách sạn ở Huế đã quá muộn.',
+        ngay_gui: '2026-09-09T12:35:00', phan_hoi: 'Xin lỗi anh Huy vì thiếu sót này. Đội ngũ điều hành đã nhắc nhở tài xế và HDV đảm bảo đúng các điểm dừng check-in trên lịch trình.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn02_5', don_id: null, ma_don_tham_chieu: 'LV-260812-0041', tour_id: 't2', ten_khach: 'Trương Thế Vinh',
+        so_sao: 1, diem_huong_dan_vien: 1, diem_luu_tru: 1, diem_an_uong: 2, diem_lich_trinh: 1,
+        nhan_xet: 'Không hài lòng với khâu tổ chức: đoàn ghép quá đông, phải chờ đợi check-in khách sạn hơn 1 tiếng và bữa tối cuối không tươi.',
+        ngay_gui: '2026-08-24T19:00:00', phan_hoi: 'LV Travel thành thật xin lỗi anh Vinh. Chúng tôi đã giới hạn lại quy mô tối đa mỗi đoàn và đổi đối tác nhà hàng tại Huế.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+
+      // ====== DN03 (t3) — 9 đánh giá: 5,5,5,5,5,4,3,2,1 (TB 3.9★) ======
+      {
+        id: 'g_dn03_1', don_id: null, ma_don_tham_chieu: 'LV-261102-0155', tour_id: 't3', ten_khach: 'Phan Thảo Vy',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Resort 5 sao view biển Mỹ Khê quá tuyệt vời, hồ bơi vô cực sạch đẹp, set trà chiều ngắm hoàng hôn rất đáng tiền.',
+        ngay_gui: '2026-11-12T18:20:00', phan_hoi: 'Cảm ơn chị Thảo Vy! Rất vui khi kỳ nghỉ dưỡng tại Mỹ Khê mang lại trải nghiệm thư giãn trọn vẹn.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_2', don_id: null, ma_don_tham_chieu: 'LV-261020-0148', tour_id: 't3', ten_khach: 'Nguyễn Hải Đăng',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Xe riêng đón tận nơi đúng giờ, làm thủ tục nhận phòng nhanh chóng. Bữa tối hải sản tươi ngon đúng chuẩn nghỉ dưỡng cao cấp.',
+        ngay_gui: '2026-10-30T11:45:00', phan_hoi: 'Cảm ơn anh Đăng đã tin tưởng chọn LV Travel cho kỳ nghỉ của mình.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_3', don_id: null, ma_don_tham_chieu: 'LV-261006-0129', tour_id: 't3', ten_khach: 'Cao Mỹ Linh',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Chuyến đi hoàn hảo cho vợ chồng mình kỷ niệm ngày cưới. Nhân viên resort còn hỗ trợ trang trí phòng rất tinh tế.',
+        ngay_gui: '2026-10-14T09:10:00', phan_hoi: 'Chúc hai vợ chồng anh chị luôn hạnh phúc! Cảm ơn chị Mỹ Linh đã chia sẻ niềm vui cùng LV Travel.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_4', don_id: null, ma_don_tham_chieu: 'LV-260921-0097', tour_id: 't3', ten_khach: 'Dương Quang Khải',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 4, diem_lich_trinh: 5,
+        nhan_xet: 'Mọi thứ đều nhẹ nhàng, không chạy show mệt mỏi. Phù hợp với ai muốn nghỉ ngơi thực thụ bên biển cuối tuần.',
+        ngay_gui: '2026-09-30T20:00:00', phan_hoi: 'Cảm ơn anh Khải! Rất mong tiếp tục phục vụ anh trong những kỳ nghỉ sắp tới.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_5', don_id: null, ma_don_tham_chieu: 'LV-260908-0080', tour_id: 't3', ten_khach: 'Hà Phương Nhi',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Buffet sáng đa dạng món Á – Âu, bãi biển riêng sạch sẽ. Giá công khai minh bạch và đặt tour rất dễ.',
+        ngay_gui: '2026-09-18T13:30:00', phan_hoi: 'Cảm ơn chị Phương Nhi đã đánh giá 5 sao cho tour nghỉ dưỡng Đà Nẵng.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_6', don_id: null, ma_don_tham_chieu: 'LV-260828-0064', tour_id: 't3', ten_khach: 'Mai Anh Tuấn',
+        so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 5, diem_an_uong: 4, diem_lich_trinh: 4,
+        nhan_xet: 'Resort rất đẹp nhưng wifi ở tầng cao đôi lúc hơi chập chờn. Còn lại chất lượng phục vụ đều xứng đáng.',
+        ngay_gui: '2026-09-07T16:15:00', phan_hoi: 'Cảm ơn anh Tuấn! Chúng tôi đã chuyển phản ánh về tín hiệu wifi tới bộ phận kỹ thuật của resort.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_7', don_id: null, ma_don_tham_chieu: 'LV-260819-0050', tour_id: 't3', ten_khach: 'Tạ Bảo Ngọc',
+        so_sao: 3, diem_huong_dan_vien: 3, diem_luu_tru: 4, diem_an_uong: 3, diem_lich_trinh: 3,
+        nhan_xet: 'Phòng nghỉ tốt nhưng mức giá hơi cao so với số bữa ăn đi kèm trong gói. Tự túc bữa trưa khá tốn thêm chi phí.',
+        ngay_gui: '2026-08-30T14:50:00', phan_hoi: 'Cảm ơn chị Ngọc. Tour DN03 ưu tiên thời gian tự do nghỉ dưỡng nên các bữa trưa để khách tự chọn; chúng tôi sẽ ghi chú rõ hơn ở phần chi tiết.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_8', don_id: null, ma_don_tham_chieu: 'LV-260811-0039', tour_id: 't3', ten_khach: 'Lâm Thành Đạt',
+        so_sao: 2, diem_huong_dan_vien: 2, diem_luu_tru: 2, diem_an_uong: 2, diem_lich_trinh: 2,
+        nhan_xet: 'Yêu cầu phòng giường đôi từ lúc đặt nhưng khi nhận phòng lại xếp 2 giường đơn, chờ đổi phòng gần 2 tiếng rất mất thời gian.',
+        ngay_gui: '2026-08-21T10:20:00', phan_hoi: 'LV Travel rất xin lỗi anh Đạt về sai sót xác nhận loại phòng. Quy trình đối chiếu đặt phòng với resort đã được siết chặt hơn.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_dn03_9', don_id: null, ma_don_tham_chieu: 'LV-260805-0031', tour_id: 't3', ten_khach: 'Nguyễn Hồng Sơn',
+        so_sao: 1, diem_huong_dan_vien: 1, diem_luu_tru: 1, diem_an_uong: 1, diem_lich_trinh: 1,
+        nhan_xet: 'Bãi biển riêng đang thi công sửa kè rất ồn ào suốt cả ngày mà công ty không báo trước khi chốt tour. Rất không hài lòng.',
+        ngay_gui: '2026-08-15T19:40:00', phan_hoi: 'Thành thật xin lỗi anh Sơn vì thông báo bảo trì từ resort đến muộn. Chúng tôi đã bổ sung cam kết thông báo sớm và hỗ trợ đổi resort tương đương.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+
+      // ====== SP01 (t4) — 6 đánh giá: 5,5,4,3,2,1 (TB 3.3★) ======
+      {
+        id: 'g_sp01_1', don_id: null, ma_don_tham_chieu: 'LV-261105-0158', tour_id: 't4', ten_khach: 'Trịnh Khánh Ly',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 4, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Săn được biển mây đỉnh Fansipan quá mãn nhãn! Thời tiết se lạnh, món cá hồi và lẩu cá tầm Tây Bắc ăn rất ngon.',
+        ngay_gui: '2026-11-16T20:15:00', phan_hoi: '',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: null, nguoi_an_id: null,
+      },
+      {
+        id: 'g_sp01_2', don_id: null, ma_don_tham_chieu: 'LV-261015-0140', tour_id: 't4', ten_khach: 'Phùng Đức Anh',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 4, diem_lich_trinh: 5,
+        nhan_xet: 'Bản Cát Cát và thung lũng Mường Hoa đẹp như tranh. HDV người bản địa kể nhiều câu chuyện văn hóa H’Mông rất thú vị.',
+        ngay_gui: '2026-10-24T17:30:00', phan_hoi: 'Cảm ơn anh Đức Anh! Rất vui khi anh thích trải nghiệm văn hóa Tây Bắc cùng đoàn.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_sp01_3', don_id: null, ma_don_tham_chieu: 'LV-260925-0102', tour_id: 't4', ten_khach: 'Hoàng Ngọc Diệp',
+        so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 4, diem_an_uong: 4, diem_lich_trinh: 4,
+        nhan_xet: 'Lịch trình vừa sức, giá tour hợp lý. Nên lưu ý thêm trên web là vé cáp treo Fansipan là phụ thu tùy chọn để khách dễ chuẩn bị tiền mặt.',
+        ngay_gui: '2026-10-05T08:50:00', phan_hoi: 'Cảm ơn chị Diệp! Mục phụ thu cáp treo Fansipan đã được ghim rõ ngay trên bảng giá và trang đặt tour.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_sp01_4', don_id: null, ma_don_tham_chieu: 'LV-260911-0084', tour_id: 't4', ten_khach: 'Nguyễn Việt Cường',
+        so_sao: 3, diem_huong_dan_vien: 3, diem_luu_tru: 3, diem_an_uong: 3, diem_lich_trinh: 3,
+        nhan_xet: 'Đi bản Cát Cát vào cuối tuần quá đông khách, khó chụp ảnh. Khách sạn 3 sao ở mức cơ bản, hơi ẩm vì trời sương mù.',
+        ngay_gui: '2026-09-20T14:10:00', phan_hoi: 'Cảm ơn anh Cường đã phản hồi thực tế. Chúng tôi đã bổ sung máy hút ẩm cho các phòng đoàn lưu trú vào mùa sương.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_sp01_5', don_id: null, ma_don_tham_chieu: 'LV-260827-0062', tour_id: 't4', ten_khach: 'Lê Bảo Trâm',
+        so_sao: 2, diem_huong_dan_vien: 2, diem_luu_tru: 2, diem_an_uong: 2, diem_lich_trinh: 2,
+        nhan_xet: 'Xe giường nằm chuyến đi có mùi ẩm khó chịu và rèm che cũ. Bữa sáng ở khách sạn ít món, nguội lạnh.',
+        ngay_gui: '2026-09-05T19:20:00', phan_hoi: 'LV Travel xin lỗi chị Bảo Trâm. Chúng tôi đã chuyển sang hợp đồng với nhà xe cabin đời mới cho tuyến Hà Nội – Sa Pa.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_sp01_6', don_id: null, ma_don_tham_chieu: 'LV-260814-0044', tour_id: 't4', ten_khach: 'Vương Đình Long',
+        so_sao: 1, diem_huong_dan_vien: 1, diem_luu_tru: 2, diem_an_uong: 1, diem_lich_trinh: 1,
+        nhan_xet: 'Tài xế chạy khá gấp trên đường đèo làm cả đoàn say xe. HDV không hỗ trợ kịp thời khi khách báo mệt ở bản Cát Cát.',
+        ngay_gui: '2026-08-25T11:10:00', phan_hoi: 'Thành thật xin lỗi anh Long. An toàn của khách luôn là ưu tiên hàng đầu — chúng tôi đã kỷ luật nội bộ và thay thế ê-kíp phục vụ tuyến này.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+
+      // ====== PQ01 (t5) — 7 đánh giá: 5,5,5,4,3,2,1 (TB 3.6★) ======
+      {
+        id: 'g_pq01_1', don_id: null, ma_don_tham_chieu: 'LV-261108-0160', tour_id: 't5', ten_khach: 'Đoàn Gia Bảo',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Cáp treo vượt biển Hòn Thơm rất ấn tượng, nước biển trong xanh nhìn thấy đáy. Cano 3 đảo chạy êm và có hỗ trợ chụp ảnh flycam đẹp.',
+        ngay_gui: '2026-11-18T15:05:00', phan_hoi: '',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: null, nguoi_an_id: null,
+      },
+      {
+        id: 'g_pq01_2', don_id: null, ma_don_tham_chieu: 'LV-261019-0146', tour_id: 't5', ten_khach: 'Nguyễn Kim Ngân',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Bãi Sao cát trắng mịn, hoàng hôn Phú Quốc đẹp không chê vào đâu được. Chợ đêm Dương Đông có nhiều hải sản tươi.',
+        ngay_gui: '2026-10-28T21:10:00', phan_hoi: 'Cảm ơn chị Kim Ngân! Rất vui khi chị có kỳ nghỉ rực rỡ tại đảo ngọc Phú Quốc.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_pq01_3', don_id: null, ma_don_tham_chieu: 'LV-261004-0126', tour_id: 't5', ten_khach: 'Trần Hữu Phước',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 4, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Cả nhà mình có 2 bé nhỏ nhưng HDV sắp xếp nhịp đi rất hợp lý, không bị mệt. Giá vé trọn gói rõ ràng nên yên tâm đặt.',
+        ngay_gui: '2026-10-13T10:30:00', phan_hoi: 'Cảm ơn anh Hữu Phước đã lựa chọn LV Travel cho chuyến đi của gia đình.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_pq01_4', don_id: null, ma_don_tham_chieu: 'LV-260919-0095', tour_id: 't5', ten_khach: 'Lê Minh Châu',
+        so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 4, diem_an_uong: 4, diem_lich_trinh: 4,
+        nhan_xet: 'Biển đảo đẹp và sạch sẽ. Chỉ góp ý nhỏ là buổi tham quan nhà thùng nước mắm hơi kéo dài so với thời gian tự do tắm biển.',
+        ngay_gui: '2026-09-28T13:45:00', phan_hoi: 'Cảm ơn chị Minh Châu! Chúng tôi đã rút ngắn thời gian ghé điểm mua sắm để ưu tiên thời gian nghỉ biển cho khách.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_pq01_5', don_id: null, ma_don_tham_chieu: 'LV-260904-0077', tour_id: 't5', ten_khach: 'Võ Tấn Tài',
+        so_sao: 3, diem_huong_dan_vien: 3, diem_luu_tru: 3, diem_an_uong: 3, diem_lich_trinh: 3,
+        nhan_xet: 'Lặn ngắm san hô ở điểm đầu nước hơi đục do sóng lớn. Bữa trưa trên đảo bình thường, tạm ổn so với tầm giá.',
+        ngay_gui: '2026-09-14T16:20:00', phan_hoi: 'Cảm ơn anh Tài. Tùy con nước từng ngày, HDV sẽ linh hoạt chọn đảo có tầm nhìn nước tốt nhất cho đoàn.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_pq01_6', don_id: null, ma_don_tham_chieu: 'LV-260821-0054', tour_id: 't5', ten_khach: 'Phạm Yến Nhi',
+        so_sao: 2, diem_huong_dan_vien: 2, diem_luu_tru: 2, diem_an_uong: 2, diem_lich_trinh: 2,
+        nhan_xet: 'Hàng chờ cáp treo Hòn Thơm mất hơn 50 phút buổi trưa rất nắng. Không có nước uống bổ sung cho đoàn khi chờ.',
+        ngay_gui: '2026-09-01T18:00:00', phan_hoi: 'Xin lỗi chị Yến Nhi. LV Travel đã điều chỉnh khung giờ đi cáp treo sớm hơn và chuẩn bị nước mát + ô che nắng cho đoàn.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_pq01_7', don_id: null, ma_don_tham_chieu: 'LV-260809-0036', tour_id: 't5', ten_khach: 'Hồ Trọng Nghĩa',
+        so_sao: 1, diem_huong_dan_vien: 1, diem_luu_tru: 1, diem_an_uong: 1, diem_lich_trinh: 2,
+        nhan_xet: 'Thay đổi khách sạn sát ngày đi mà chất lượng kém xa ảnh giới thiệu, phòng có mùi ẩm và vòi sen nước yếu.',
+        ngay_gui: '2026-08-19T22:15:00', phan_hoi: 'LV Travel thành thật xin lỗi anh Nghĩa về trải nghiệm lưu trú không đạt chuẩn. Chúng tôi đã ngừng hợp tác với cơ sở đó và đền bù theo chính sách.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+
+      // ====== HL01 (t6) — 7 đánh giá: 5,5,4,4,3,2,1 (TB 3.4★) ======
+      {
+        id: 'g_hl01_1', don_id: null, ma_don_tham_chieu: 'LV-261025-0151', tour_id: 't6', ten_khach: 'Đặng Phương Thảo',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 5, diem_lich_trinh: 5,
+        nhan_xet: 'Sáng sớm thức dậy ngắm bình minh trên boong du thuyền Hạ Long thực sự tuyệt đẹp. Chèo kayak rất vui và an toàn.',
+        ngay_gui: '2026-11-02T09:40:00', phan_hoi: 'Cảm ơn chị Phương Thảo! Hẹn gặp lại chị trong hành trình tiếp theo cùng LV Travel.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_hl01_2', don_id: null, ma_don_tham_chieu: 'LV-261009-0131', tour_id: 't6', ten_khach: 'Lê Quang Minh',
+        so_sao: 5, diem_huong_dan_vien: 5, diem_luu_tru: 5, diem_an_uong: 4, diem_lich_trinh: 5,
+        nhan_xet: 'Hang Sửng Sốt hùng vĩ, đỉnh đảo Ti Tốp nhìn toàn cảnh vịnh rất đã. Xe limousine đưa đón từ Hà Nội êm ái đúng giờ.',
+        ngay_gui: '2026-10-17T14:00:00', phan_hoi: 'Cảm ơn anh Quang Minh đã dành lời khen cho tour du thuyền Vịnh Hạ Long.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_hl01_3', don_id: null, ma_don_tham_chieu: 'LV-260926-0103', tour_id: 't6', ten_khach: 'Nguyễn Ngọc Ánh',
+        so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 4, diem_an_uong: 4, diem_lich_trinh: 4,
+        nhan_xet: 'Cabin sạch sẽ, view cửa sổ thoáng. Giá đồ uống gọi thêm trên tàu hơi cao nhưng có ghi chú trước nên chấp nhận được.',
+        ngay_gui: '2026-10-04T19:15:00', phan_hoi: 'Cảm ơn chị Ánh đã chia sẻ thông tin khách quan cho các khách hàng khác.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_hl01_4', don_id: null, ma_don_tham_chieu: 'LV-260912-0086', tour_id: 't6', ten_khach: 'Bùi Hoàng Việt',
+        so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 4, diem_an_uong: 3, diem_lich_trinh: 4,
+        nhan_xet: 'Chuyến đi cuối tuần 2N1Đ vừa vặn không mất nhiều ngày nghỉ. Bữa tối hải sản ổn, nếu thêm món nướng nóng sẽ tuyệt hơn.',
+        ngay_gui: '2026-09-22T12:10:00', phan_hoi: 'Cảm ơn anh Việt! Chúng tôi đã chuyển đề xuất thực đơn tới bếp trưởng du thuyền.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_hl01_5', don_id: null, ma_don_tham_chieu: 'LV-260830-0066', tour_id: 't6', ten_khach: 'Trần Thu Hằng',
+        so_sao: 3, diem_huong_dan_vien: 3, diem_luu_tru: 3, diem_an_uong: 3, diem_lich_trinh: 3,
+        nhan_xet: 'Lên đảo Ti Tốp đúng lúc rất đông đoàn khác nên leo bậc khá chen chúc. Thời lượng tour 2N1Đ trôi qua hơi nhanh.',
+        ngay_gui: '2026-09-08T15:55:00', phan_hoi: 'Cảm ơn chị Hằng. Đội tàu đã cân nhắc xuất phát sớm hơn để tránh khung giờ cao điểm tại đảo Ti Tốp.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_hl01_6', don_id: null, ma_don_tham_chieu: 'LV-260817-0047', tour_id: 't6', ten_khach: 'Nguyễn Đức Toàn',
+        so_sao: 2, diem_huong_dan_vien: 2, diem_luu_tru: 2, diem_an_uong: 2, diem_lich_trinh: 2,
+        nhan_xet: 'Phòng cabin gần khoang máy khá ồn vào ban đêm, khó ngủ. Thủ tục lên tàu ở bến Tuần Châu chờ hơi lâu.',
+        ngay_gui: '2026-08-27T10:05:00', phan_hoi: 'Xin lỗi anh Toàn vì sự bất tiện này. Chúng tôi sẽ ưu tiên bố trí cabin tầng giữa cách âm tốt hơn cho khách.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
+      },
+      {
+        id: 'g_hl01_7', don_id: null, ma_don_tham_chieu: 'LV-260806-0033', tour_id: 't6', ten_khach: 'Lương Tuấn Kiệt',
+        so_sao: 1, diem_huong_dan_vien: 1, diem_luu_tru: 1, diem_an_uong: 2, diem_lich_trinh: 1,
+        nhan_xet: 'Tàu bị cắt giảm hoạt động chèo kayak nhưng không giải thích rõ lý do, nhân viên phục vụ bàn thái độ thiếu nhiệt tình.',
+        ngay_gui: '2026-08-16T20:30:00', phan_hoi: 'LV Travel chân thành xin lỗi anh Kiệt. Chúng tôi đã chấn chỉnh thái độ phục vụ trên tàu và yêu cầu thông báo rõ nguyên nhân thời tiết khi hủy hoạt động.',
+        trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
       },
     ],
     anh_danh_gia: [

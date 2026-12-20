@@ -1,10 +1,24 @@
-import { createSeedState, SCHEMA_VERSION } from './seed-data.js';
+import { createSeedState, SCHEMA_VERSION, DEFAULT_APP_TIME } from './seed-data.js';
 import { toOrderCode, calcAgeAtDate, dateDiffDays } from '../utils/format.js';
 
 const STORAGE_KEY = 'lv_travel_state_v1';
 
 function uid(prefix = 'id') {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function getAppNowMsFromState(state) {
+  if (state?.clock && Number.isFinite(state.clock.baseAppMs) && Number.isFinite(state.clock.baseRealMs)) {
+    return state.clock.baseAppMs + Math.max(0, Date.now() - state.clock.baseRealMs);
+  }
+  return new Date(DEFAULT_APP_TIME).getTime();
+}
+
+function toLocalIsoDate(dateObj) {
+  const yyyy = dateObj.getFullYear();
+  const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const dd = String(dateObj.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
 }
 
 function readRaw() {
@@ -31,21 +45,31 @@ export function getState() {
     saveState(state);
     return state;
   }
-  // Tự động kiểm tra hết hạn thanh toán 24h (UC03 9a)
-  const expiredCount = expireOverdueOrdersInternal(state);
-  if (expiredCount > 0) saveState(state);
+  const sync = syncTimeDrivenStatesInternal(state);
+  if (sync.changed > 0) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
   return state;
 }
 
-function expireOverdueOrdersInternal(state) {
-  const now = Date.now();
-  let count = 0;
+function syncTimeDrivenStatesInternal(state) {
+  const nowMs = getAppNowMsFromState(state);
+  const todayIso = toLocalIsoDate(new Date(nowMs));
+  let changed = 0;
+  let expired = 0;
+  let started = 0;
+  let completed = 0;
+
+  // A. Đơn CHO_THANH_TOAN quá hạn 24h hoặc đợt khởi hành đã tới ngày đi
   for (const order of state.don_dat_tour) {
+    const dot = state.dot_khoi_hanh.find((d) => d.id === order.dot_khoi_hanh_id);
     if (order.trang_thai === 'CHO_THANH_TOAN') {
       const deadline = new Date(order.han_thanh_toan).getTime();
-      if (!Number.isNaN(deadline) && deadline <= now) {
+      const overdue = !Number.isNaN(deadline) && deadline <= nowMs;
+      const departed = dot && dot.ngay_di <= todayIso;
+      if (overdue || departed) {
         order.trang_thai = 'DA_HUY';
-        const dot = state.dot_khoi_hanh.find((d) => d.id === order.dot_khoi_hanh_id);
+        order.huy_ly_do = 'Quá hạn thanh toán 24 giờ';
         if (dot) {
           const seats = (order.so_nguoi_lon || 0) + (order.so_tre_em || 0) + (order.so_em_be || 0);
           dot.so_cho_con_trong = Math.min(dot.so_cho_toi_da, dot.so_cho_con_trong + seats);
@@ -53,16 +77,106 @@ function expireOverdueOrdersInternal(state) {
             dot.trang_thai = 'MO_BAN';
           }
         }
-        count += 1;
+        expired += 1;
+        changed += 1;
+      }
+      continue;
+    }
+
+    if (!dot) continue;
+    const hasReview = state.danh_gia.some((r) => r.don_id === order.id);
+
+    // B. Vòng đời đơn đã thanh toán theo todayIso vs ngay_di / ngay_ve
+    if (order.trang_thai === 'DA_THANH_TOAN') {
+      if (todayIso > dot.ngay_ve) {
+        order.trang_thai = 'HOAN_THANH';
+        completed += 1;
+        changed += 1;
+      } else if (todayIso >= dot.ngay_di && todayIso <= dot.ngay_ve) {
+        order.trang_thai = 'DANG_DIEN_RA';
+        started += 1;
+        changed += 1;
+      }
+    } else if (order.trang_thai === 'DANG_DIEN_RA') {
+      if (todayIso > dot.ngay_ve) {
+        order.trang_thai = 'HOAN_THANH';
+        completed += 1;
+        changed += 1;
+      } else if (todayIso < dot.ngay_di) {
+        order.trang_thai = 'DA_THANH_TOAN';
+        changed += 1;
+      }
+    } else if (order.trang_thai === 'HOAN_THANH' && !hasReview) {
+      if (todayIso < dot.ngay_di) {
+        order.trang_thai = 'DA_THANH_TOAN';
+        changed += 1;
+      } else if (todayIso >= dot.ngay_di && todayIso <= dot.ngay_ve) {
+        order.trang_thai = 'DANG_DIEN_RA';
+        changed += 1;
       }
     }
   }
-  return count;
+
+  // C. Trạng thái đợt khởi hành theo todayIso
+  for (const dot of state.dot_khoi_hanh) {
+    if (dot.ngay_di <= todayIso && dot.trang_thai !== 'DA_DONG') {
+      dot.trang_thai = 'DA_DONG';
+      changed += 1;
+    } else if (dot.ngay_di > todayIso && dot.trang_thai === 'DA_DONG' && !dot.manual_closed) {
+      dot.trang_thai = dot.so_cho_con_trong > 0 ? 'MO_BAN' : 'HET_CHO';
+      changed += 1;
+    }
+  }
+
+  return { changed, expired, started, completed };
+}
+
+/* ================= VIRTUAL SYSTEM CLOCK ================= */
+export function getAppNowMs() {
+  return getAppNowMsFromState(getState());
+}
+
+export function getAppNow() {
+  return new Date(getAppNowMs());
+}
+
+export function getAppDateIso() {
+  return toLocalIsoDate(getAppNow());
+}
+
+export function setAppTime(targetDateOrIso) {
+  const state = getState();
+  const targetMs = targetDateOrIso instanceof Date
+    ? targetDateOrIso.getTime()
+    : new Date(targetDateOrIso).getTime();
+  if (Number.isNaN(targetMs)) {
+    return { ok: false, error: 'Thời gian không hợp lệ.' };
+  }
+  state.clock = {
+    baseAppMs: targetMs,
+    baseRealMs: Date.now(),
+  };
+  const summary = syncTimeDrivenStatesInternal(state);
+  saveState(state);
+  window.dispatchEvent(new CustomEvent('lv:clock-change', { detail: { nowMs: targetMs, summary } }));
+  return { ok: true, now: new Date(targetMs), summary };
+}
+
+export function shiftAppTime({ days = 0, hours = 0, minutes = 0 } = {}) {
+  const state = getState();
+  const delta = (days * 86400000) + (hours * 3600000) + (minutes * 60000);
+  const targetMs = getAppNowMsFromState(state) + delta;
+  return setAppTime(targetMs);
+}
+
+export function resetAppClock() {
+  return setAppTime(DEFAULT_APP_TIME);
 }
 
 export function resetSeed() {
   const fresh = createSeedState();
   saveState(fresh);
+  window.dispatchEvent(new CustomEvent('lv:clock-change', { detail: { nowMs: fresh.clock.baseAppMs, summary: { changed: 0, expired: 0, started: 0, completed: 0 } } }));
   return fresh;
 }
 
@@ -443,6 +557,10 @@ export function createBooking({ dotId, soNguoiLon, soTreEm, soEmBe, contact, pas
   }
   const dot = state.dot_khoi_hanh.find((d) => d.id === dotId);
   if (!dot) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đợt khởi hành.' };
+  const todayIso = toLocalIsoDate(new Date(getAppNowMsFromState(state)));
+  if (dot.ngay_di <= todayIso || dot.trang_thai === 'DA_DONG') {
+    return { ok: false, code: 'CLOSED', error: 'Đợt khởi hành này đã đóng đăng ký.' };
+  }
   const tour = state.tour.find((t) => t.id === dot.tour_id);
   if (!tour || tour.trang_thai !== 'DANG_HIEN_THI') {
     return { ok: false, code: 'HIDDEN', error: 'Tour hiện không còn mở bán.' };
@@ -514,7 +632,7 @@ export function createBooking({ dotId, soNguoiLon, soTreEm, soEmBe, contact, pas
   const surchargeTotal = surchargeList.reduce((acc, s) => acc + s.gia * s.so_luong, 0);
   const tongTien = nl * dot.gia_nguoi_lon + te * dot.gia_tre_em + eb * dot.gia_em_be + surchargeTotal;
 
-  const now = new Date();
+  const now = new Date(getAppNowMsFromState(state));
   const deadline = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   const seq = state.nextOrderSeq++;
   const maDon = toOrderCode(now, seq);
@@ -569,11 +687,12 @@ export function payOrder(donId, hinhThuc) {
     don_id: order.id,
     hinh_thuc: hinhThuc === 'Văn phòng' || hinhThuc === 'Thanh toán tại văn phòng' ? 'Thanh toán tại văn phòng' : 'Chuyển khoản',
     so_tien: order.tong_tien,
-    thoi_diem: new Date().toISOString(),
+    thoi_diem: new Date(getAppNowMsFromState(state)).toISOString(),
   };
   // BB08: đơn DA_THANH_TOAN phải có bản ghi ThanhToan
   state.thanh_toan.push(payment);
   order.trang_thai = 'DA_THANH_TOAN';
+  syncTimeDrivenStatesInternal(state);
   saveState(state);
   return { ok: true, order, payment };
 }
@@ -607,33 +726,6 @@ export function getMyOrders() {
     .sort((a, b) => b.ngay_dat.localeCompare(a.ngay_dat))
     .map((o) => getOrderDetail(o.id))
     .filter(Boolean);
-}
-
-/* ================= DEMO HELPERS FOR STATE MACHINE ================= */
-export function demoExpirePendingOrder() {
-  const state = getState();
-  const pending = state.don_dat_tour.find((o) => o.trang_thai === 'CHO_THANH_TOAN');
-  if (!pending) return { ok: false, error: 'Hiện không có đơn nào ở trạng thái "Chờ thanh toán".' };
-  pending.han_thanh_toan = new Date(Date.now() - 1000).toISOString();
-  expireOverdueOrdersInternal(state);
-  saveState(state);
-  return { ok: true, ma_don: pending.ma_don };
-}
-
-export function demoCompleteLatestPaidOrder() {
-  const state = getState();
-  const paid = state.don_dat_tour.find((o) => o.trang_thai === 'DA_THANH_TOAN');
-  if (!paid) return { ok: false, error: 'Hiện không có đơn nào ở trạng thái "Đã thanh toán".' };
-  paid.trang_thai = 'HOAN_THANH';
-  saveState(state);
-  return { ok: true, ma_don: paid.ma_don };
-}
-
-export function demoPayLatestPendingOrder() {
-  const state = getState();
-  const pending = state.don_dat_tour.find((o) => o.trang_thai === 'CHO_THANH_TOAN');
-  if (!pending) return { ok: false, error: 'Hiện không có đơn nào ở trạng thái "Chờ thanh toán".' };
-  return payOrder(pending.id, 'Chuyển khoản');
 }
 
 /* ================= UC04: REVIEWS & MODERATION ================= */
@@ -676,7 +768,7 @@ export function submitReview({ donId, soSao, diemHdv, diemLuuTru, diemAnUong, di
     diem_an_uong: scores[3],
     diem_lich_trinh: scores[4],
     nhan_xet: text,
-    ngay_gui: new Date().toISOString(),
+    ngay_gui: new Date(getAppNowMsFromState(state)).toISOString(),
     phan_hoi: '',
     trang_thai: 'CONG_KHAI',
     ly_do_an: '',
@@ -745,6 +837,127 @@ export function hideReview(reviewId, reason) {
   rev.nguoi_an_id = state.session.userId;
   saveState(state);
   return { ok: true, review: rev };
+}
+
+const DEFAULT_COORDS_BY_NAME = [
+  ['đà lạt', [11.9404, 108.4583]],
+  ['lâm đồng', [11.9404, 108.4583]],
+  ['ninh bình', [20.2506, 105.9745]],
+  ['quy nhơn', [13.782, 109.2197]],
+  ['bình định', [13.782, 109.2197]],
+  ['huế', [16.4637, 107.5909]],
+  ['thừa thiên', [16.4637, 107.5909]],
+  ['hội an', [15.8801, 108.338]],
+  ['quảng nam', [15.5394, 108.0191]],
+  ['hà giang', [22.8026, 104.9784]],
+  ['mộc châu', [20.8449, 104.6401]],
+  ['sơn la', [21.3256, 103.9188]],
+  ['côn đảo', [8.6833, 106.6]],
+  ['cần thơ', [10.0452, 105.7469]],
+  ['vũng tàu', [10.346, 107.0843]],
+  ['phan thiết', [10.9289, 108.1021]],
+  ['mũi né', [10.9333, 108.2833]],
+  ['bình thuận', [10.9289, 108.1021]],
+  ['tam đảo', [21.4567, 105.6433]],
+  ['cát bà', [20.7278, 107.0482]],
+  ['hải phòng', [20.8449, 106.6881]],
+  ['lý sơn', [15.3833, 109.1167]],
+  ['hà nội', [21.0285, 105.8542]],
+  ['tp.hcm', [10.7769, 106.7009]],
+  ['hồ chí minh', [10.7769, 106.7009]],
+  ['đà nẵng', [16.0544, 108.2022]],
+  ['sa pa', [22.3364, 103.8438]],
+  ['lào cai', [22.4856, 103.9707]],
+  ['phú quốc', [10.227, 103.9571]],
+  ['kiên giang', [10.0125, 105.0809]],
+  ['hạ long', [20.9599, 107.0425]],
+  ['quảng ninh', [21.0064, 107.2925]],
+  ['nha trang', [12.2388, 109.1967]],
+  ['khánh hòa', [12.2388, 109.1967]],
+  ['buôn ma thuột', [12.6667, 108.05]],
+  ['tây nguyên', [13.9833, 108.0]],
+  ['phú yên', [13.0955, 109.2995]],
+];
+
+function inferCoordsForDestination(dest) {
+  const hay = `${dest?.ten || ''} ${dest?.tinh_thanh || ''}`.toLowerCase();
+  for (const [key, coords] of DEFAULT_COORDS_BY_NAME) {
+    if (hay.includes(key)) return coords;
+  }
+  return [16.0544, 108.2022];
+}
+
+export function addDestination({ ten, tinh_thanh, image } = {}) {
+  const state = getState();
+  if (state.session.role !== 'STAFF') {
+    return {
+      ok: false,
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
+  }
+  const cleanTen = String(ten || '').trim();
+  const cleanTinh = String(tinh_thanh || '').trim();
+  if (!cleanTen) return { ok: false, error: 'Vui lòng nhập tên địa điểm.' };
+  if (!cleanTinh) return { ok: false, error: 'Vui lòng nhập tỉnh hoặc thành phố.' };
+  const dup = state.diem_den.find((d) => d.ten.toLowerCase() === cleanTen.toLowerCase());
+  if (dup) {
+    return { ok: false, error: `Địa điểm "${cleanTen}" đã có trong danh sách.` };
+  }
+  const destination = {
+    id: uid('dd'),
+    ten: cleanTen,
+    tinh_thanh: cleanTinh,
+    image: image || 'assets/media/dn01-cover.webp',
+  };
+  state.diem_den.push(destination);
+  saveState(state);
+  return { ok: true, destination };
+}
+
+export function addPoi({ ten, diem_den_id, vi_do, kinh_do } = {}) {
+  const state = getState();
+  if (state.session.role !== 'STAFF') {
+    return {
+      ok: false,
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
+  }
+  const cleanTen = String(ten || '').trim();
+  if (!cleanTen) return { ok: false, error: 'Vui lòng nhập tên điểm tham quan.' };
+  const dest = state.diem_den.find((d) => d.id === diem_den_id);
+  if (!dest) return { ok: false, error: 'Vui lòng chọn địa điểm hợp lệ trước khi thêm điểm tham quan.' };
+
+  let lat;
+  let lng;
+  const hasLat = vi_do !== '' && vi_do !== null && vi_do !== undefined;
+  const hasLng = kinh_do !== '' && kinh_do !== null && kinh_do !== undefined;
+  if (hasLat || hasLng) {
+    lat = Number(vi_do);
+    lng = Number(kinh_do);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+      return { ok: false, error: 'Tọa độ không hợp lệ (vĩ độ -90..90, kinh độ -180..180).' };
+    }
+  } else {
+    const [baseLat, baseLng] = inferCoordsForDestination(dest);
+    const sameDestCount = state.diem_tham_quan.filter((p) => p.diem_den_id === dest.id).length;
+    lat = Math.round((baseLat + (sameDestCount * 0.014) - 0.01) * 10000) / 10000;
+    lng = Math.round((baseLng + (sameDestCount * 0.018) - 0.01) * 10000) / 10000;
+  }
+
+  const poi = {
+    id: uid('p'),
+    ten: cleanTen,
+    diem_den_id: dest.id,
+    vi_do: lat,
+    kinh_do: lng,
+  };
+  state.diem_tham_quan.push(poi);
+  saveState(state);
+  return { ok: true, poi };
 }
 
 /* ================= UC05: ADMIN TOUR MANAGEMENT ================= */
@@ -919,7 +1132,7 @@ export function saveTour(payload, { publish = false } = {}) {
       ghi_chu: String(c.ghi_chu || '').trim(),
     })),
     trang_thai: nextStatus,
-    thoi_diem_cap_nhat: new Date().toISOString(),
+    thoi_diem_cap_nhat: new Date(getAppNowMsFromState(state)).toISOString(),
     diem_den_id: payload.diem_den_id || 'dd1',
     nhan_vien_id: existingTour?.nhan_vien_id || state.session.userId,
     base_review_stats: existingTour?.base_review_stats || null,
@@ -992,6 +1205,7 @@ export function saveTour(payload, { publish = false } = {}) {
       existingDot.gia_em_be = Number(dot.gia_em_be) || 0;
       existingDot.so_cho_toi_da = newMax;
       existingDot.so_cho_con_trong = Math.max(0, newMax - booked);
+      existingDot.manual_closed = dot.trang_thai === 'DA_DONG';
       existingDot.trang_thai =
         dot.trang_thai === 'DA_DONG'
           ? 'DA_DONG'
@@ -1011,6 +1225,7 @@ export function saveTour(payload, { publish = false } = {}) {
         so_cho_toi_da: maxSeats,
         so_cho_con_trong: maxSeats,
         trang_thai: dot.trang_thai === 'DA_DONG' ? 'DA_DONG' : 'MO_BAN',
+        manual_closed: dot.trang_thai === 'DA_DONG',
       });
     }
   }
@@ -1051,7 +1266,7 @@ export function setTourStatus(tourId, newStatus) {
     }
   }
   tour.trang_thai = newStatus;
-  tour.thoi_diem_cap_nhat = new Date().toISOString();
+  tour.thoi_diem_cap_nhat = new Date(getAppNowMsFromState(state)).toISOString();
   saveState(state);
   return { ok: true, tour };
 }

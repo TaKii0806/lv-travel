@@ -1,10 +1,13 @@
 import { mountShell } from '../components/shell.js';
 import { renderTourCard } from '../components/tour-card.js';
-import { getDestinations, getFeaturedTours } from '../store/lv-store.js';
+import { getDestinations, getFeaturedTours, getAppDateIso } from '../store/lv-store.js';
 import { el, clear } from '../utils/dom.js';
 import { assetUrl } from '../utils/format.js';
 
 mountShell();
+
+const homeDateInput = document.getElementById('home-date');
+if (homeDateInput) homeDateInput.value = getAppDateIso();
 
 // Populate destination datalist
 const datalist = document.getElementById('home-destinations');

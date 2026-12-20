@@ -6,6 +6,7 @@ import {
   createBooking,
   payOrder,
   getOrderDetail,
+  getAppNowMs,
 } from '../store/lv-store.js';
 import { el, clear, icon, badge } from '../utils/dom.js';
 import { formatVND, formatDateVN, formatDateTimeVN, formatCountdown, assetUrl, calcAgeAtDate } from '../utils/format.js';
@@ -188,19 +189,23 @@ function renderStep4Order(orderId) {
 
   const isPending = order.trang_thai === 'CHO_THANH_TOAN';
   const isPaid = order.trang_thai === 'DA_THANH_TOAN';
+  const isOngoing = order.trang_thai === 'DANG_DIEN_RA';
+  const isCompleted = order.trang_thai === 'HOAN_THANH';
   const isCancelled = order.trang_thai === 'DA_HUY';
 
   const statusBadge = isPaid
     ? badge('Đã thanh toán', 'ok', 'check')
-    : isCancelled
-      ? badge('Đã hủy (Quá hạn 24h)', 'danger', 'x')
-      : order.trang_thai === 'HOAN_THANH'
-        ? badge('Hoàn thành', 'info', 'shield')
-        : badge('Chờ thanh toán (giữ chỗ 24h)', 'warn', 'clock');
+    : isOngoing
+      ? badge('Đang diễn ra', 'info', 'plane')
+      : isCancelled
+        ? badge('Đã hủy (Quá hạn 24h)', 'danger', 'x')
+        : isCompleted
+          ? badge('Hoàn thành', 'verified', 'shield')
+          : badge('Chờ thanh toán (giữ chỗ 24h)', 'warn', 'clock');
 
   const countdownEl = el('strong', { className: 'tabular-nums', text: '--:--:--' });
   const updateTimer = () => {
-    const cd = formatCountdown(order.han_thanh_toan);
+    const cd = formatCountdown(order.han_thanh_toan, getAppNowMs());
     countdownEl.textContent = cd.label;
     if (cd.expired && order.trang_thai === 'CHO_THANH_TOAN') {
       stopCountdown();
@@ -237,12 +242,22 @@ function renderStep4Order(orderId) {
               `Hình thức: ${order.payment?.hinh_thuc || 'Chuyển khoản'} · Số tiền: ${formatVND(order.tong_tien)}. Chỗ đã được giữ chính thức.`,
             ]),
           ])
-        : isCancelled
-          ? el('div', { className: 'banner banner-danger' }, [
-              icon('x', '1.2em'),
-              el('span', { text: 'Đơn đã tự động hủy do quá hạn thanh toán 24 giờ. Số chỗ đã được hoàn lại cho đợt khởi hành.' }),
+        : isOngoing
+          ? el('div', { className: 'banner banner-info' }, [
+              icon('plane', '1.2em'),
+              el('span', { text: 'Chuyến đi của bạn đang diễn ra. Chúc quý khách có hành trình trọn vẹn!' }),
             ])
-          : null,
+          : isCompleted
+            ? el('div', { className: 'banner banner-ok' }, [
+                icon('shield', '1.2em'),
+                el('span', { text: 'Chuyến đi đã hoàn thành. Bạn có thể gửi đánh giá tại mục Chuyến đi của tôi.' }),
+              ])
+            : isCancelled
+              ? el('div', { className: 'banner banner-danger' }, [
+                  icon('x', '1.2em'),
+                  el('span', { text: 'Đơn đã tự động hủy do quá hạn thanh toán 24 giờ. Số chỗ đã được hoàn lại cho đợt khởi hành.' }),
+                ])
+              : null,
     el('div', { className: 'text-sm', style: { display: 'grid', gap: '0.35rem' } }, [
       el('p', {}, [el('strong', { text: 'Tour: ' }), `${order.tour?.ma_tour || ''} — ${order.tour?.ten || ''}`]),
       el('p', { className: 'tabular-nums' }, [el('strong', { text: 'Đợt khởi hành: ' }), `${formatDateVN(order.dot?.ngay_di)} – ${formatDateVN(order.dot?.ngay_ve)}`]),
@@ -717,4 +732,12 @@ window.addEventListener('lv:demo-fill-booking', () => {
   state.errorMsg = '';
   render();
   showToast('Đã điền nhanh thông tin hành khách mẫu.', 'info');
+});
+
+window.addEventListener('lv:clock-change', () => {
+  if (state.step === 4 && state.createdOrderId) {
+    renderStep4Order(state.createdOrderId);
+  } else {
+    render();
+  }
 });

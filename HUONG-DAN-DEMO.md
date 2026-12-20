@@ -22,27 +22,28 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
 
 ---
 
-## 2. Giới thiệu công cụ **Demo Switcher** (nút biểu tượng nhỏ góc dưới bên phải)
+## 2. Giới thiệu **Đồng hồ hệ thống** & công cụ **Dịch chuyển thời gian**
 
-Để giao diện trông như website thương mại thực tế sẵn sàng đưa vào sử dụng, nút công cụ demo đã được thu gọn thành **một biểu tượng thanh trượt tròn nhỏ, kín đáo ở góc dưới bên phải** (không hiện chữ; rê chuột vào sẽ hiện rõ). Khi cần demo nhanh, bấm vào nút đó để mở bảng điều khiển gồm:
+Trên thanh header luôn hiển thị đồng hồ hệ thống (mặc định bắt đầu tại **`20/11/2026 · 09:00`**) để mọi thao tác đặt tour, giữ chỗ 24 giờ, trạng thái đợt khởi hành, vòng đời chuyến đi (`Chờ thanh toán` → `Đã hủy`, `Đã thanh toán` → `Đang diễn ra` → `Hoàn thành`) và ngày gửi đánh giá đều nhất quán hoàn toàn bất kể hôm demo là ngày nào.
 
-1. **Chuyển nhanh vai trò:**
+Nút biểu tượng thanh trượt tròn nhỏ ở góc dưới bên phải mở bảng công cụ gồm:
+
+1. **Đồng hồ hệ thống & Dịch chuyển thời gian:**
+   - Chọn ngày/giờ bất kỳ rồi bấm **`Đặt`**, hoặc dùng các nút tiến nhanh **`+1 ngày`**, **`+2 ngày`**, **`+3 ngày`**, **`+5 ngày`**, hoặc **`Về mốc 20/11/2026 (09:00)`**.
+   - Bảng luôn giữ mở khi bấm dịch chuyển để bạn quan sát trực tiếp màn hình phía sau tự cập nhật trạng thái đơn.
+2. **Chuyển nhanh vai trò:**
    - **Khách vãng lai** (chưa đăng nhập)
    - **Chị Lan (Khách hàng)** — `lan.nguyen@gmail.com` / `123456`
    - **Anh Minh (NV03 — Nhân viên điều hành)** — `minh.lv@lvtravel.vn` / `admin123`
-2. **Tiện ích điền nhanh theo trang hiện tại:**
+3. **Tiện ích điền nhanh theo trang hiện tại:**
    - Khi đang ở **`booking.html`**: nút **`Điền nhanh hành khách mẫu (2 NL + 1 TE)`**
    - Khi đang ở **`admin/tour-editor.html`**: nút **`Điền nhanh mẫu tour DN04`**
-3. **Kích hoạt máy trạng thái Đơn Đặt Tour (Hình 6.1):**
-   - *Ghi nhận thanh toán đơn chờ gần nhất* → `Chờ thanh toán` sang `Đã thanh toán`
-   - *Giả lập hết 24h → Hủy & hoàn chỗ (`9a`)* → `Chờ thanh toán` sang `Đã hủy` và **cộng lại số chỗ cho đợt khởi hành**
-   - *Kết thúc chuyến đi → Mở đánh giá* → `Đã thanh toán` sang `Hoàn thành — Chưa đánh giá`
 4. **Tình huống đặc biệt:**
-   - *Giả lập hết chỗ khi chốt đơn (`UC03 8a`)*: kiểm chứng chống bán vượt chỗ đồng thời (không hiện banner lộ thiên trên trang đặt tour)
+   - *Giả lập hết chỗ khi chốt đơn*: kiểm chứng chống bán vượt chỗ đồng thời (không hiện banner lộ thiên trên trang đặt tour)
    - *Chế độ bản đồ Offline (SVG tọa độ)*: chứng minh bản đồ vẫn hoạt động khi mất Internet
-5. **Đặt lại dữ liệu gốc Chương 5:** đưa toàn bộ dữ liệu về đúng trạng thái ban đầu trước khi thuyết trình lượt mới.
+5. **Đặt lại dữ liệu gốc:** đưa toàn bộ dữ liệu và đồng hồ về đúng mốc `20/11/2026` trước khi thuyết trình lượt mới.
 
-> **Mẹo trước giờ demo:** Luôn bấm **`Đặt lại dữ liệu gốc Chương 5`** một lần để đảm bảo số chỗ của `DN01` là `12/30`, số lượt đánh giá là `36 (4.7★)` và chưa có `DN04`.
+> **Mẹo trước giờ demo:** Luôn bấm **`Đặt lại dữ liệu gốc`** một lần để đồng hồ về **`20/11/2026 · 09:00`**, số chỗ `DN01` là `12/30`, `DN03` là `6/20`, và tất cả 6 tour công khai đều có đủ đánh giá từ `5★` đến `1★` (tổng 42 đánh giá).
 
 ---
 
@@ -52,11 +53,11 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
 1. Tại **`index.html`**, giới thiệu ngắn 2 giá trị cốt lõi của LV Travel: **Nội dung đa dạng** và **Minh bạch tuyệt đối**.
 2. Ở thanh tìm kiếm, nhập **`Đà Nẵng`**, chọn ngày khởi hành **`20/11/2026`**, bấm **`Tìm tour`**.
 3. Chỉ cho giảng viên xem 3 kết quả trả về:
-   - **`DN01`** — Đà Nẵng – Hội An – Bà Nà (`5.490.000đ`, **còn 12 chỗ**, `4.7★ / 36 đánh giá`).
-   - **`DN02`** — Đà Nẵng – Huế – Phong Nha (`5.990.000đ`, nhãn đỏ **`Hết chỗ`** — **minh họa ngoại lệ `3b`: không ẩn tour đã hết chỗ**).
-   - **`DN03`** — Đà Nẵng nghỉ dưỡng 5 sao (`8.900.000đ`, còn 6 chỗ, `4.8★`).
+   - **`DN01`** — Đà Nẵng – Hội An – Bà Nà (`5.490.000đ`, **còn 12 chỗ**, `3.8★ / 8 đánh giá` đủ từ `5★` đến `1★`).
+   - **`DN02`** — Đà Nẵng – Huế – Phong Nha (`5.990.000đ`, nhãn đỏ **`Hết chỗ`** — `3.0★ / 5 đánh giá`).
+   - **`DN03`** — Đà Nẵng nghỉ dưỡng 5 sao (`8.900.000đ`, còn 6 chỗ, `3.9★ / 9 đánh giá`).
 4. Ở cột **Bộ lọc kết quả (`S-1`)**, chọn **`Tối đa 6.000.000đ`** → bấm **`Áp dụng bộ lọc`** → `DN03` bị loại, còn `DN01` và `DN02`.
-5. Ở mục **Sắp xếp (`S-2`)**, chọn **`Điểm đánh giá cao nhất`** → **`DN01` (4.7★)** xếp trước **`DN02` (4.5★)**.
+5. Ở mục **Sắp xếp (`S-2`)**, chọn **`Điểm đánh giá cao nhất`** → **`DN01` (3.8★)** xếp trước **`DN02` (3.0★)**.
 6. *(Demo thêm ngoại lệ `3a`)*: gõ điểm đến không có kết quả (vd: `Côn Đảo`) → hệ thống hiện trạng thái rỗng thân thiện kèm **gợi ý các tour đang mở bán**.
 
 ### Kịch bản 5.2 — `UC02`: Xem chi tiết tour đa phương tiện & minh bạch
@@ -67,10 +68,10 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
    - Bấm chip điểm tham quan (vd `Bà Nà Hills`, `Phố cổ Hội An`) → bản đồ tự **focus đến đúng tọa độ**.
    - Bấm nút **`Chế độ sơ đồ`** trên góc bản đồ để minh họa **fallback SVG dựng từ tọa độ thật (`vi_do`, `kinh_do`) khi mất mạng**.
 4. **Bảng đợt khởi hành & giá minh bạch:**
-   - Đợt **`20/11/2026`** đang mở bán (`12/30` chỗ), giá công khai cho cả 3 đối tượng (`Người lớn 5.490.000đ`, `Trẻ em 4.120.000đ`, `Em bé 1.000.000đ`).
-   - Đợt **`27/11/2026`** hiển thị **`Hết chỗ`** và đợt **`10/10/2026`** hiển thị **`Đã khởi hành`** — nút đặt bị khóa (**ngoại lệ `4a`**).
+   - Đợt **`22/11/2026 – 25/11/2026`** đang mở bán (`12/30` chỗ), giá công khai cho cả 3 đối tượng (`Người lớn 5.490.000đ`, `Trẻ em 4.120.000đ`, `Em bé 1.000.000đ`).
+   - Đợt **`29/11/2026 – 02/12/2026`** hiển thị **`Hết chỗ`** và đợt **`10/10/2026`** hiển thị **`Đã đóng`** — nút đặt bị khóa.
 5. **Khối minh bạch chi phí:** chỉ rõ bố cục 2 cột **`Dịch vụ bao gồm` (✓)** vs **`Dịch vụ không bao gồm` (✕)**, **`Phụ thu phòng đơn +1.200.000đ`** và **3 mốc chính sách hủy**.
-6. **Đánh giá xác thực (`"Đã đi tour"`):** điểm trung bình **`4.7 / 5.0` trên `36` đánh giá** (có phân bố 5→1 sao và 4 tiêu chí). Lọc **`5 sao`** → hiện đánh giá anh Hùng kèm **2 ảnh thực tế** và khung **Phản hồi từ LV Travel**.
+6. **Đánh giá xác thực (`"Đã đi tour"`):** đủ phân bố **5★ → 1★** và 4 tiêu chí trên cả 6 tour. Lọc **`5 sao`** → hiện đánh giá anh Hùng kèm **2 ảnh thực tế**; lọc **`1 sao` / `2 sao`** → hiện đánh giá chưa hài lòng kèm **Phản hồi xin lỗi & khắc phục từ LV Travel**.
 
 ### Kịch bản 5.3 — `UC03`: Đặt tour 4 bước & Thanh toán
 1. Tại bảng đợt khởi hành của `DN01`, bấm **`Chọn đặt`** ở đợt **`20/11/2026`**.
@@ -86,27 +87,32 @@ Vì giao diện dùng **ES Modules** (`<script type="module">`), bạn **không 
    - **`8a` (hết chỗ đồng thời):** mở Demo Switcher → bật *"Giả lập hết chỗ khi chốt đơn"* → đặt thêm 1 đơn tới Bước 3 bấm Xác nhận → hệ thống chặn tạo đơn và báo số chỗ vừa thay đổi.
    - **`9a` (quá hạn 24h):** tạo 1 đơn để ở trạng thái `Chờ thanh toán` → mở Demo Switcher → bấm *"Giả lập hết 24h → Hủy & hoàn chỗ (9a)"* → đơn tự hủy và hoàn lại chỗ cho `DN01`.
 
-### Kịch bản 5.4 — `UC04`: Đánh giá tour & Phản hồi / Kiểm duyệt
-1. Vào **`Chuyến đi của tôi`** (`my-trips.html`). Chỉ cho giảng viên thấy các tab lọc đúng **máy trạng thái Hình 6.1** (`Chờ thanh toán`, `Đã thanh toán`, `Hoàn thành`, `Đã hủy`).
-2. Mở Demo Switcher → bấm **`Kết thúc chuyến đi → Mở đánh giá`** → đơn `DN01` vừa thanh toán chuyển sang **`Hoàn thành — Chưa đánh giá`**.
+### Kịch bản 5.4 — `UC04`: Dịch chuyển thời gian, Đánh giá tour & Kiểm duyệt
+1. Mở **`Chuyến đi của tôi`** (`my-trips.html`). Chỉ cho giảng viên thấy các tab trạng thái gồm cả **`Đang diễn ra`** (`Chờ thanh toán`, `Đã thanh toán`, `Đang diễn ra`, `Hoàn thành`, `Đã hủy`).
+2. **Demo dịch chuyển thời gian với đơn tour `DN03` (`22/11 – 24/11/2026`):**
+   - Ở mốc **`20/11/2026`**, đặt tour `DN03` → nếu chưa thanh toán và bấm **`+1 ngày`** (sang **`21/11/2026`**) thì đơn tự hủy do quá hạn 24 giờ và hoàn lại chỗ.
+   - Đưa đồng hồ về **`20/11/2026`**, đặt lại và bấm thanh toán → đơn chuyển sang **`Đã thanh toán`**.
+   - Bấm **`+3 ngày`** (sang **`23/11/2026`**) → đơn tự chuyển sang **`Đang diễn ra`** (chưa cho đánh giá).
+   - Bấm **`+2 ngày`** (sang **`25/11/2026`**) → đơn tự chuyển sang **`Hoàn thành — Chưa đánh giá`**.
 3. Bấm **`Viết đánh giá`**:
-   - *(Demo ngoại lệ `5a`/`BB10`)*: thử gõ `< 20` ký tự rồi bấm gửi → hệ thống chặn và hiện bộ đếm ký tự.
+   - Thử gõ `< 20` ký tự rồi bấm gửi → hệ thống chặn và hiện bộ đếm ký tự.
    - Nhập nhận xét ≥ 20 ký tự (có thể chọn đính kèm ảnh từ máy), giữ 5 sao → bấm **`Gửi đánh giá công khai`**.
-   - Đánh giá xuất hiện ngay với nhãn **`Đã đi tour · Công khai`**, số lượt của `DN01` tăng **`36 → 37`**.
-4. Mở Demo Switcher → chuyển vai trò sang **`Anh Minh (NV03)`** → vào **`Đánh giá & Phản hồi`** (`admin/reviews.html`).
-   - Bấm **`Phản hồi công khai`** dưới đánh giá mới để gửi lời cảm ơn (chỉ rõ **nội dung gốc của khách không có nút sửa**).
-   - *(Demo `S-2`)*: thử bấm **`Ẩn đánh giá vi phạm`** trên 1 đánh giá khác → hộp thoại bắt buộc nhập **lý do ẩn**, sau khi ẩn thì điểm TB tour tự tính lại và khách thấy lý do trong `my-trips.html`.
+   - Đánh giá xuất hiện ngay với nhãn **`Đã đi tour · Công khai`** và ngày gửi đúng **`25/11/2026`** theo đồng hồ hệ thống!
+4. Mở nút tròn nhỏ góc dưới phải → chuyển vai trò sang **`Anh Minh (NV03)`** → vào **`Đánh giá & Phản hồi`** (`admin/reviews.html`).
+   - Bấm **`Phản hồi công khai`** dưới đánh giá mới (có sẵn 3 đánh giá chưa phản hồi).
+   - Thử bấm **`Ẩn đánh giá vi phạm`** trên 1 đánh giá khác → hộp thoại bắt buộc nhập **lý do ẩn**, sau khi ẩn thì điểm TB tour tự tính lại và khách thấy lý do trong `my-trips.html`.
 
-### Kịch bản 5.5 — `UC05`: Quản lý nội dung tour, checklist công khai & xem trước
+### Kịch bản 5.5 — `UC05`: Quản lý nội dung tour, thêm địa điểm mới & xem trước
 1. Đang ở vai trò **`Anh Minh (NV03)`**, mở **`Quản trị tour`** (`admin/tours.html`).
-2. Giới thiệu 4 thẻ đếm số lượng theo trạng thái (**không có biểu đồ doanh thu** vì bám sát phạm vi Mục 1.3 báo cáo).
-3. *(Demo ngoại lệ `S-4.1a`)*: bấm biểu tượng **Xóa (thùng rác)** trên dòng **`DN01`** → hệ thống chặn xóa vì tour đã có đơn đặt, chỉ cho phép chuyển sang **`Đã ẩn`**.
-4. *(Demo ngoại lệ `UC02 1a`)*: mở `tour-detail.html?ma=NT01` (tour đang ẩn) → hệ thống hiện banner ngừng kinh doanh và gợi ý các tour tương tự.
+2. Giới thiệu 4 thẻ đếm số lượng theo trạng thái (**không có biểu đồ doanh thu**).
+3. Bấm biểu tượng **Xóa (thùng rác)** trên dòng **`DN01`** → hệ thống chặn xóa vì tour đã có đơn đặt, chỉ cho phép chuyển sang **`Đã ẩn`**.
+4. Mở `tour-detail.html?ma=NT01` (tour đang ẩn) → hệ thống hiện banner ngừng kinh doanh và gợi ý các tour tương tự.
 5. Bấm **`+ Thêm tour mới`** (`admin/tour-editor.html`):
-   - *(Demo ngoại lệ `S-1.6a`)*: thử nhập mỗi mã `DN04` rồi bấm **`Công khai tour`** → cột phải **Checklist 7 điều kiện** báo đỏ các mục thiếu và hệ thống tự động **giữ ở trạng thái `Nháp`**.
+   - **Thêm địa điểm & điểm tham quan mới:** bấm **`+ Thêm mới`** ngay cạnh ô chọn Điểm đến (vd: `Đà Lạt`, tỉnh `Lâm Đồng`) → ở Mục 2 bấm **`+ Thêm điểm tham quan`** (vd: `Hồ Xuân Hương`, để trống tọa độ hệ thống tự định vị) → bản đồ hành trình mini tự vẽ ngay điểm mới!
+   - Thử nhập mỗi mã `DN04` rồi bấm **`Công khai tour`** → cột phải **Checklist 7 điều kiện** báo đỏ các mục thiếu và giữ tour ở trạng thái **`Nháp`**.
    - Mở nút tròn nhỏ góc dưới bên phải → bấm **`Điền nhanh mẫu tour DN04`** → toàn bộ 7/7 tiêu chí chuyển **xanh**.
-   - Bấm **`Xem trước`** → mở modal hiển thị **đúng giao diện khách sẽ thấy (`S-1.5`)** kèm banner xem trước.
-   - Đóng modal và bấm **`Công khai tour`** → bấm link **`Mở trang công khai →`** → **`DN04`** xuất hiện trên `tours.html` và trang chi tiết hiển thị **`"Chưa có đánh giá"` (`UC02 6a`)** thay vì `0`.
+   - Bấm **`Xem trước`** → mở modal hiển thị đúng giao diện khách sẽ thấy kèm banner xem trước.
+   - Đóng modal và bấm **`Công khai tour`** → **`DN04`** xuất hiện trên `tours.html` và trang chi tiết hiển thị **`"Chưa có đánh giá"`**.
 6. *(Demo responsive mobile)*: nhấn `F12` → bật giả lập điện thoại (`375×812`) trên `tours.html` và `tour-detail.html?ma=DN01` để trình bày bảng đợt khởi hành tự chuyển thành **thẻ xếp chồng (stacked cards)**, menu mobile popover và không tràn cuộn ngang.
 
 ---

@@ -6,6 +6,10 @@ import {
   getTourDetail,
   saveTour,
   evaluatePublishChecklist,
+  addDestination,
+  addPoi,
+  getAppNow,
+  getAppDateIso,
 } from '../store/lv-store.js';
 import { DN04_TEMPLATE, LOCAL_MEDIA_LIBRARY } from '../store/seed-data.js';
 import { renderTourDetailView } from '../components/tour-detail-view.js';
@@ -55,6 +59,9 @@ let draft = {
 
 let alertMsg = '';
 let alertVariant = 'info';
+let showAddDestForm = false;
+let showAddPoiForm = false;
+let newPoiDayIdx = 0;
 
 if (editId) {
   const existing = getTourDetail(editId, { includeHidden: true });
@@ -121,7 +128,7 @@ function openPreview() {
   const previewTour = {
     ...draft,
     diem_den: dest,
-    thoi_diem_cap_nhat: new Date().toISOString(),
+    thoi_diem_cap_nhat: getAppNow().toISOString(),
     lich_trinh: draft.lich_trinh.map((l, idx) => ({
       ...l,
       ngay_thu: idx + 1,
@@ -253,10 +260,19 @@ function render() {
         }),
       ]),
       el('div', { className: 'field' }, [
-        el('label', { for: 'ed-dest', text: 'Điểm đến *' }),
+        el('div', { className: 'flex items-center justify-between gap-2', style: { 'flex-wrap': 'nowrap' } }, [
+          el('label', { for: 'ed-dest', text: 'Điểm đến *', style: { 'white-space': 'nowrap' } }),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-ghost btn-sm',
+            style: { 'min-block-size': '24px', padding: '0 0.35rem', 'font-size': '0.75rem', 'white-space': 'nowrap', 'flex-shrink': '0' },
+            text: showAddDestForm ? 'Đóng' : '+ Thêm mới',
+            onClick: () => { showAddDestForm = !showAddDestForm; render(); },
+          }),
+        ]),
         el('select', {
           id: 'ed-dest',
-          onChange: (e) => { draft.diem_den_id = e.target.value; updateChecklist(); },
+          onChange: (e) => { draft.diem_den_id = e.target.value; render(); },
         }, destinations.map((d) => el('option', { value: d.id, selected: draft.diem_den_id === d.id, text: `${d.ten} (${d.tinh_thanh})` }))),
       ]),
       el('div', { className: 'field' }, [
@@ -267,6 +283,47 @@ function render() {
         }, ['Biển', 'Biển đảo', 'Núi', 'Văn hóa'].map((lt) => el('option', { value: lt, selected: draft.loai_tour === lt, text: lt }))),
       ]),
     ]),
+    showAddDestForm
+      ? el('div', { className: 'field-group-box', style: { display: 'grid', gap: 'var(--space-3)', background: 'var(--surface-page)' } }, [
+          el('strong', { className: 'text-sm', text: 'Thêm địa điểm mới' }),
+          el('div', { className: 'form-grid-2' }, [
+            el('div', { className: 'field' }, [
+              el('label', { for: 'new-dest-name', text: 'Tên địa điểm *' }),
+              el('input', { type: 'text', id: 'new-dest-name', placeholder: 'vd: Đà Lạt, Ninh Bình, Quy Nhơn...' }),
+            ]),
+            el('div', { className: 'field' }, [
+              el('label', { for: 'new-dest-province', text: 'Tỉnh / Thành phố *' }),
+              el('input', { type: 'text', id: 'new-dest-province', placeholder: 'vd: Lâm Đồng, Ninh Bình...' }),
+            ]),
+          ]),
+          el('div', { className: 'flex flex-wrap gap-2' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary btn-sm',
+              text: 'Lưu địa điểm',
+              onClick: () => {
+                const ten = document.getElementById('new-dest-name')?.value || '';
+                const tinh = document.getElementById('new-dest-province')?.value || '';
+                const res = addDestination({ ten, tinh_thanh: tinh });
+                if (!res.ok) {
+                  showToast(res.error, 'danger');
+                  return;
+                }
+                draft.diem_den_id = res.destination.id;
+                showAddDestForm = false;
+                showToast(`Đã thêm địa điểm "${res.destination.ten} (${res.destination.tinh_thanh})".`, 'ok');
+                render();
+              },
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-secondary btn-sm',
+              text: 'Hủy',
+              onClick: () => { showAddDestForm = false; render(); },
+            }),
+          ]),
+        ])
+      : null,
     el('div', { className: 'field' }, [
       el('label', { for: 'ed-name', text: 'Tên tour *' }),
       el('input', {
@@ -365,45 +422,145 @@ function render() {
         ]),
       ]),
       el('div', {}, [
-        el('span', { className: 'field-label', text: 'Điểm tham quan (tọa độ bản đồ)' }),
-        el('div', { className: 'flex flex-wrap gap-2 mt-2' },
-          allPois.filter((p) => p.diem_den_id === draft.diem_den_id || (day.diem_tham_quan_ids || []).includes(p.id)).map((poi) =>
-            el('label', { className: 'poi-chip', style: { cursor: 'pointer' } }, [
-              el('input', {
-                type: 'checkbox',
-                checked: (day.diem_tham_quan_ids || []).includes(poi.id),
-                onChange: (e) => {
-                  const arr = new Set(day.diem_tham_quan_ids || []);
-                  if (e.target.checked) arr.add(poi.id);
-                  else arr.delete(poi.id);
-                  day.diem_tham_quan_ids = [...arr];
-                  render();
-                },
-              }),
-              poi.ten,
-            ]),
-          ),
-        ),
+        el('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, [
+          el('span', { className: 'field-label', text: 'Điểm tham quan (tọa độ bản đồ)' }),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-ghost btn-sm',
+            style: { 'min-block-size': '28px', padding: '0 0.45rem', 'font-size': '0.78rem' },
+            text: '+ Thêm điểm tham quan',
+            onClick: () => {
+              newPoiDayIdx = idx;
+              showAddPoiForm = true;
+              render();
+            },
+          }),
+        ]),
+        (() => {
+          const filteredPois = allPois.filter(
+            (p) => p.diem_den_id === draft.diem_den_id || (day.diem_tham_quan_ids || []).includes(p.id),
+          );
+          if (filteredPois.length === 0) {
+            return el('p', {
+              className: 'text-xs text-muted mt-2',
+              text: 'Địa điểm này chưa có điểm tham quan nào. Bấm "+ Thêm điểm tham quan" để tạo mới và hiển thị trên bản đồ.',
+            });
+          }
+          return el('div', { className: 'flex flex-wrap gap-2 mt-2' },
+            filteredPois.map((poi) =>
+              el('label', { className: 'poi-chip', style: { cursor: 'pointer' } }, [
+                el('input', {
+                  type: 'checkbox',
+                  checked: (day.diem_tham_quan_ids || []).includes(poi.id),
+                  onChange: (e) => {
+                    const arr = new Set(day.diem_tham_quan_ids || []);
+                    if (e.target.checked) arr.add(poi.id);
+                    else arr.delete(poi.id);
+                    day.diem_tham_quan_ids = [...arr];
+                    render();
+                  },
+                }),
+                poi.ten,
+              ]),
+            ),
+          );
+        })(),
       ]),
     ]),
   );
 
+  const addPoiBox = showAddPoiForm
+    ? el('div', { className: 'field-group-box', style: { display: 'grid', gap: 'var(--space-3)', background: 'var(--surface-page)' } }, [
+        el('strong', { className: 'text-sm', text: 'Thêm điểm tham quan mới' }),
+        el('div', { className: 'form-grid-2' }, [
+          el('div', { className: 'field' }, [
+            el('label', { for: 'new-poi-name', text: 'Tên điểm tham quan *' }),
+            el('input', { type: 'text', id: 'new-poi-name', placeholder: 'vd: Hồ Xuân Hương, Tràng An...' }),
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { for: 'new-poi-day', text: 'Gắn vào ngày' }),
+            el('select', { id: 'new-poi-day' },
+              draft.lich_trinh.map((_, i) =>
+                el('option', { value: String(i), selected: i === Math.min(newPoiDayIdx, draft.lich_trinh.length - 1), text: `Ngày ${i + 1}` }),
+              ),
+            ),
+          ]),
+        ]),
+        el('div', { className: 'form-grid-2' }, [
+          el('div', { className: 'field' }, [
+            el('label', { for: 'new-poi-lat', text: 'Vĩ độ (tùy chọn)' }),
+            el('input', { type: 'text', inputmode: 'decimal', id: 'new-poi-lat', placeholder: 'Để trống sẽ tự định vị theo địa điểm' }),
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { for: 'new-poi-lng', text: 'Kinh độ (tùy chọn)' }),
+            el('input', { type: 'text', inputmode: 'decimal', id: 'new-poi-lng', placeholder: 'vd: 108.4583' }),
+          ]),
+        ]),
+        el('div', { className: 'flex flex-wrap gap-2' }, [
+          el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-sm',
+            text: 'Lưu điểm tham quan',
+            onClick: () => {
+              const ten = document.getElementById('new-poi-name')?.value || '';
+              const targetIdx = Number(document.getElementById('new-poi-day')?.value || 0);
+              const viDo = document.getElementById('new-poi-lat')?.value?.trim() || '';
+              const kinhDo = document.getElementById('new-poi-lng')?.value?.trim() || '';
+              const res = addPoi({ ten, diem_den_id: draft.diem_den_id, vi_do: viDo, kinh_do: kinhDo });
+              if (!res.ok) {
+                showToast(res.error, 'danger');
+                return;
+              }
+              const targetDay = draft.lich_trinh[targetIdx];
+              if (targetDay) {
+                const set = new Set(targetDay.diem_tham_quan_ids || []);
+                set.add(res.poi.id);
+                targetDay.diem_tham_quan_ids = [...set];
+              }
+              showAddPoiForm = false;
+              showToast(`Đã thêm điểm tham quan "${res.poi.ten}".`, 'ok');
+              render();
+            },
+          }),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-secondary btn-sm',
+            text: 'Hủy',
+            onClick: () => { showAddPoiForm = false; render(); },
+          }),
+        ]),
+      ])
+    : null;
+
   const secItinerary = el('section', { className: 'card card-pad', style: { display: 'grid', gap: 'var(--space-4)' } }, [
     el('div', { className: 'flex flex-wrap justify-between items-center gap-2' }, [
       el('h2', { style: { 'font-size': '1.15rem' }, text: '2. Lịch trình từng ngày & bản đồ' }),
-      el('button', {
-        type: 'button',
-        className: 'btn btn-outline btn-sm',
-        text: '+ Thêm ngày lịch trình',
-        onClick: () => {
-          draft.lich_trinh.push({ ngay_thu: draft.lich_trinh.length + 1, tieu_de: '', hoat_dong: '', bua_an: 'Sáng, trưa, tối', noi_luu_tru: '', diem_tham_quan_ids: [] });
-          render();
-        },
-      }),
+      el('div', { className: 'flex flex-wrap gap-2' }, [
+        el('button', {
+          type: 'button',
+          className: 'btn btn-secondary btn-sm',
+          text: '+ Thêm điểm tham quan',
+          onClick: () => {
+            newPoiDayIdx = 0;
+            showAddPoiForm = !showAddPoiForm;
+            render();
+          },
+        }),
+        el('button', {
+          type: 'button',
+          className: 'btn btn-outline btn-sm',
+          text: '+ Thêm ngày lịch trình',
+          onClick: () => {
+            draft.lich_trinh.push({ ngay_thu: draft.lich_trinh.length + 1, tieu_de: '', hoat_dong: '', bua_an: 'Sáng, trưa, tối', noi_luu_tru: '', diem_tham_quan_ids: [] });
+            render();
+          },
+        }),
+      ]),
     ]),
+    addPoiBox,
     ...dayCards,
     miniMapObj.element,
-  ]);
+  ].filter(Boolean));
 
   // SECTION 3: Media Gallery (upload + local picker + S-1.2a validation)
   const mediaErrorEl = el('div', { className: 'banner banner-danger', role: 'alert', hidden: true });
@@ -661,9 +818,10 @@ function render() {
         className: 'btn btn-outline btn-sm',
         text: '+ Thêm đợt khởi hành',
         onClick: () => {
+          const defaultStart = addDaysIso(getAppDateIso(), 10);
           draft.dot_khoi_hanh.push({
-            ngay_di: '2026-12-05',
-            ngay_ve: addDaysIso('2026-12-05', Math.max(0, (draft.so_ngay || 1) - 1)),
+            ngay_di: defaultStart,
+            ngay_ve: addDaysIso(defaultStart, Math.max(0, (draft.so_ngay || 1) - 1)),
             gia_nguoi_lon: 4290000,
             gia_tre_em: 3200000,
             gia_em_be: 800000,
