@@ -1,6 +1,6 @@
 import { mountShell } from '../components/shell.js';
 import { getSession, getMyOrders, submitReview, getAppNowMs } from '../store/lv-store.js';
-import { el, clear, icon, badge, bindDialogLightDismiss } from '../utils/dom.js';
+import { el, clear, icon, badge, bindDialogLightDismiss, compressImageFile } from '../utils/dom.js';
 import { formatVND, formatDateVN, formatDateTimeVN, formatCountdown, assetUrl } from '../utils/format.js';
 import { showToast } from '../components/toast.js';
 
@@ -107,7 +107,7 @@ reviewComment.addEventListener('input', () => {
   reviewCharCount.className = len >= 20 ? 'text-xs text-ok tabular-nums' : 'text-xs text-muted tabular-nums';
 });
 
-photosInput.addEventListener('change', () => {
+photosInput.addEventListener('change', async () => {
   reviewError.hidden = true;
   const files = [...(photosInput.files || [])];
   const allowed = ['image/jpeg', 'image/png', 'image/webp'];
@@ -125,12 +125,13 @@ photosInput.addEventListener('change', () => {
       showReviewError(`Tệp "${file.name}" vượt quá dung lượng tối đa 5MB.`);
       continue;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      selectedPhotos.push(String(reader.result));
+    try {
+      const dataUrl = await compressImageFile(file);
+      selectedPhotos.push(dataUrl);
       renderPhotosPreview();
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      showReviewError(`Không thể xử lý tệp ảnh "${file.name}".`);
+    }
   }
   photosInput.value = '';
 });

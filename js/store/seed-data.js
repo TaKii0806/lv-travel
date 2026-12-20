@@ -2,7 +2,7 @@
  * Dữ liệu khởi tạo bám sát Chương 5 báo cáo LV Travel & lược đồ 14 bảng Mục 9.4.
  */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const DEFAULT_APP_TIME = '2026-11-20T09:00:00';
 
 export function createSeedState() {
@@ -34,6 +34,13 @@ export function createSeedState() {
         ho_ten: 'Nguyễn Mạnh Hùng',
         email: 'hung.nguyen@gmail.com',
         so_dien_thoai: '0988 112 233',
+        mat_khau: '123456',
+      },
+      {
+        id: 'kh3',
+        ho_ten: 'Phạm Quỳnh Mai',
+        email: 'mai.pham@gmail.com',
+        so_dien_thoai: '0977 456 789',
         mat_khau: '123456',
       },
     ],
@@ -90,7 +97,7 @@ export function createSeedState() {
         dich_vu_bao_gom: [
           'Vé máy bay khứ hồi Hà Nội – Đà Nẵng (7kg xách tay + 20kg ký gửi)',
           'Khách sạn 4 sao gần biển Mỹ Khê (2 khách/phòng)',
-          '7 bữa ăn chính theo thực đơn địa phương và 3 bữa sáng buffet',
+          '6 bữa ăn chính theo thực đơn địa phương và 3 bữa sáng buffet',
           'Vé tham quan các điểm trong lịch trình (kèm cáp treo Bà Nà Hills)',
           'Hướng dẫn viên suốt tuyến, nước suối và bảo hiểm du lịch tối đa 50.000.000đ',
         ],
@@ -159,7 +166,7 @@ export function createSeedState() {
         dich_vu_bao_gom: [
           'Vé máy bay khứ hồi hạng phổ thông linh hoạt',
           '2 đêm tại Resort 5 sao hướng biển kèm buffet sáng',
-          '1 bữa tối hải sản cao cấp và set trà chiều',
+          '2 bữa tối (gồm 1 bữa tối hải sản cao cấp) và set trà chiều',
           'Xe riêng đưa đón sân bay Đà Nẵng',
         ],
         dich_vu_khong_bao_gom: [
@@ -382,12 +389,18 @@ export function createSeedState() {
       { id: 'a9', tour_id: 't3', loai: 'ANH', duong_dan: 'assets/media/dn03-resort.webp', chu_thich: 'Hồ bơi vô cực resort 5 sao bên biển Mỹ Khê', la_anh_bia: true },
       { id: 'a10', tour_id: 't3', loai: 'ANH', duong_dan: 'assets/media/dn01-caurong.webp', chu_thich: 'Toàn cảnh Cầu Rồng Đà Nẵng', la_anh_bia: false },
       { id: 'a11', tour_id: 't3', loai: 'ANH', duong_dan: 'assets/media/dn01-nguhanhson.webp', chu_thich: 'Biển Mỹ Khê nhìn từ Ngũ Hành Sơn', la_anh_bia: false },
-      // SP01
+      // SP01 (3 ảnh đạt chuẩn công khai)
       { id: 'a12', tour_id: 't4', loai: 'ANH', duong_dan: 'assets/media/sp01-sapa.webp', chu_thich: 'Ruộng bậc thang thung lũng Mường Hoa, Sa Pa', la_anh_bia: true },
-      // PQ01
+      { id: 'a12b', tour_id: 't4', loai: 'ANH', duong_dan: 'assets/media/review-hung-1.webp', chu_thich: 'Quần thể kiến trúc trên đỉnh núi trong mây sương', la_anh_bia: false },
+      { id: 'a12c', tour_id: 't4', loai: 'ANH', duong_dan: 'assets/media/dn01-nguhanhson.webp', chu_thich: 'Cảnh núi non hùng vĩ dọc hành trình Tây Bắc', la_anh_bia: false },
+      // PQ01 (3 ảnh đạt chuẩn công khai)
       { id: 'a13', tour_id: 't5', loai: 'ANH', duong_dan: 'assets/media/pq01-phuquoc.webp', chu_thich: 'Hoàng hôn vàng trên bãi biển Phú Quốc', la_anh_bia: true },
-      // HL01
+      { id: 'a13b', tour_id: 't5', loai: 'ANH', duong_dan: 'assets/media/dn04-culaocham.webp', chu_thich: 'Nước biển xanh ngọc bích tại đảo Nam Phú Quốc', la_anh_bia: false },
+      { id: 'a13c', tour_id: 't5', loai: 'ANH', duong_dan: 'assets/media/dn03-resort.webp', chu_thich: 'Khu nghỉ dưỡng hồ bơi hướng biển tại Phú Quốc', la_anh_bia: false },
+      // HL01 (3 ảnh đạt chuẩn công khai)
       { id: 'a14', tour_id: 't6', loai: 'ANH', duong_dan: 'assets/media/hl01-halong.webp', chu_thich: 'Du thuyền gỗ trên Vịnh Hạ Long', la_anh_bia: true },
+      { id: 'a14b', tour_id: 't6', loai: 'ANH', duong_dan: 'assets/media/dn04-culaocham.webp', chu_thich: 'Bãi tắm cát trắng và làn nước trong xanh Đảo Ti Tốp', la_anh_bia: false },
+      { id: 'a14c', tour_id: 't6', loai: 'ANH', duong_dan: 'assets/media/dn01-nguhanhson.webp', chu_thich: 'Khối núi đá vôi nhìn ra toàn cảnh biển vịnh', la_anh_bia: false },
       // NT01 (ẩn)
       { id: 'a15', tour_id: 't7', loai: 'ANH', duong_dan: 'assets/media/dn04-culaocham.webp', chu_thich: 'Biển xanh Nha Trang', la_anh_bia: true },
     ],
@@ -401,18 +414,18 @@ export function createSeedState() {
       {
         id: 'd4', tour_id: 't1', ngay_di: '2026-11-29', ngay_ve: '2026-12-02',
         gia_nguoi_lon: 5490000, gia_tre_em: 4120000, gia_em_be: 1000000,
-        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false,
+        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false, manual_full: true,
       },
       {
         id: 'd_old', tour_id: 't1', ngay_di: '2026-10-10', ngay_ve: '2026-10-13',
         gia_nguoi_lon: 5290000, gia_tre_em: 3990000, gia_em_be: 950000,
-        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'DA_DONG', manual_closed: true,
+        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'DA_DONG', manual_closed: true, manual_full: false,
       },
       // DN02 (5N4Đ — gần ngày 20/11 là d2 HẾT CHỖ)
       {
         id: 'd2', tour_id: 't2', ngay_di: '2026-11-22', ngay_ve: '2026-11-26',
         gia_nguoi_lon: 5990000, gia_tre_em: 4490000, gia_em_be: 1100000,
-        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false,
+        so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false, manual_full: true,
       },
       // DN03 (3N2Đ — đặt 20/11, quá hạn 21/11, đang đi 23/11, hoàn thành 25/11)
       {
@@ -465,7 +478,7 @@ export function createSeedState() {
         khach_hang_id: 'kh2',
         dot_khoi_hanh_id: 'd_old',
       },
-      // Đơn lịch sử thứ 2 cho đánh giá g2 trên DN01
+      // Đơn lịch sử thứ 2 cho đánh giá g2 trên DN01 (của chị Phạm Quỳnh Mai — chị Lan chưa từng đặt DN01)
       {
         id: 'o_g2',
         ma_don: 'LV-261003-0124',
@@ -477,7 +490,7 @@ export function createSeedState() {
         tong_tien: 6490000,
         han_thanh_toan: '2026-10-04T10:15:00',
         trang_thai: 'HOAN_THANH',
-        khach_hang_id: 'kh1',
+        khach_hang_id: 'kh3',
         dot_khoi_hanh_id: 'd_old',
       },
       // Đơn HL01 đã hoàn thành nhưng chưa đánh giá của chị Lan (để demo nhanh UC04)
@@ -499,7 +512,7 @@ export function createSeedState() {
     hanh_khach: [
       { id: 'h_hung1', don_id: 'o_hung', ho_ten: 'Nguyễn Mạnh Hùng', ngay_sinh: '1989-04-12', so_giay_to: '001089004512' },
       { id: 'h_hung2', don_id: 'o_hung', ho_ten: 'Trần Thu Trang', ngay_sinh: '1991-08-22', so_giay_to: '001191009911' },
-      { id: 'h_g2', don_id: 'o_g2', ho_ten: 'Nguyễn Thị Lan', ngay_sinh: '1990-09-03', so_giay_to: '001190067890' },
+      { id: 'h_g2', don_id: 'o_g2', ho_ten: 'Phạm Quỳnh Mai', ngay_sinh: '1992-04-18', so_giay_to: '001192045678' },
       { id: 'h_hl1', don_id: 'o_lan_hl', ho_ten: 'Nguyễn Thị Lan', ngay_sinh: '1990-09-03', so_giay_to: '001190067890' },
       { id: 'h_hl2', don_id: 'o_lan_hl', ho_ten: 'Trần Văn Nam', ngay_sinh: '1988-05-12', so_giay_to: '001088012345' },
     ],
@@ -518,7 +531,7 @@ export function createSeedState() {
         trang_thai: 'CONG_KHAI', ly_do_an: '', nguoi_phan_hoi_id: 'nv1', nguoi_an_id: null,
       },
       {
-        id: 'g2', don_id: 'o_g2', tour_id: 't1', ten_khach: 'Nguyễn Thị Lan',
+        id: 'g2', don_id: 'o_g2', tour_id: 't1', ten_khach: 'Phạm Quỳnh Mai',
         so_sao: 4, diem_huong_dan_vien: 4, diem_luu_tru: 4, diem_an_uong: 3, diem_lich_trinh: 4,
         nhan_xet: 'Khách sạn tốt, lịch trình hợp lý nhưng bữa tối ngày 2 hơi đơn điệu. Rất mong công ty cải thiện thêm.',
         ngay_gui: '2026-10-22T20:10:00', phan_hoi: '',
@@ -837,7 +850,7 @@ export const DN04_TEMPLATE = {
     'Vé máy bay khứ hồi Hà Nội – Đà Nẵng',
     'Khách sạn 4 sao gần biển (2 đêm)',
     'Cano cao tốc khứ hồi ra đảo Cù Lao Chàm',
-    '5 bữa chính theo chương trình và hướng dẫn viên suốt tuyến',
+    '4 bữa chính, 2 bữa sáng theo chương trình và hướng dẫn viên suốt tuyến',
   ],
   dich_vu_khong_bao_gom: [
     'Chi tiêu cá nhân và đồ uống gọi thêm',

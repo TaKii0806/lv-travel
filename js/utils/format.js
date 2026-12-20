@@ -78,3 +78,22 @@ export function assetUrl(relPath) {
   const clean = relPath.replace(/^(\.\/|\.\.\/)+/, '');
   return `${resolveRootPrefix()}${clean}`;
 }
+
+export function normalizeVi(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
+
+export function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+}
+
+export function isValidPhoneVN(phone) {
+  const digits = String(phone || '').replace(/[\s.-]/g, '');
+  return /^(0|\+84)[0-9]{8,10}$/.test(digits) || /^[0-9]{9,11}$/.test(digits);
+}

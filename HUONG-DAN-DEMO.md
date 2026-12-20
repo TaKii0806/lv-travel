@@ -51,7 +51,7 @@ Nút biểu tượng thanh trượt tròn nhỏ ở góc dưới bên phải m�
 
 ### Kịch bản 5.1 — `UC01`: Tìm kiếm, lọc & sắp xếp tour (Khách vãng lai)
 1. Tại **`index.html`**, giới thiệu ngắn 2 giá trị cốt lõi của LV Travel: **Nội dung đa dạng** và **Minh bạch tuyệt đối**.
-2. Ở thanh tìm kiếm, nhập **`Đà Nẵng`**, chọn ngày khởi hành **`20/11/2026`**, bấm **`Tìm tour`**.
+2. Ở thanh tìm kiếm, nhập **`Đà Nẵng`** (hoặc gõ không dấu **`da nang`** đều tìm được), có thể để trống ngày để xem mọi tour hoặc chọn **`20/11/2026`**, bấm **`Tìm tour`**.
 3. Chỉ cho giảng viên xem 3 kết quả trả về:
    - **`DN01`** — Đà Nẵng – Hội An – Bà Nà (`5.490.000đ`, **còn 12 chỗ**, `3.8★ / 8 đánh giá` đủ từ `5★` đến `1★`).
    - **`DN02`** — Đà Nẵng – Huế – Phong Nha (`5.990.000đ`, nhãn đỏ **`Hết chỗ`** — `3.0★ / 5 đánh giá`).
@@ -74,7 +74,7 @@ Nút biểu tượng thanh trượt tròn nhỏ ở góc dưới bên phải m�
 6. **Đánh giá xác thực (`"Đã đi tour"`):** đủ phân bố **5★ → 1★** và 4 tiêu chí trên cả 6 tour. Lọc **`5 sao`** → hiện đánh giá anh Hùng kèm **2 ảnh thực tế**; lọc **`1 sao` / `2 sao`** → hiện đánh giá chưa hài lòng kèm **Phản hồi xin lỗi & khắc phục từ LV Travel**.
 
 ### Kịch bản 5.3 — `UC03`: Đặt tour 4 bước & Thanh toán
-1. Tại bảng đợt khởi hành của `DN01`, bấm **`Chọn đặt`** ở đợt **`20/11/2026`**.
+1. Tại bảng đợt khởi hành của `DN01`, bấm **`Chọn đặt`** ở đợt **`22/11/2026 – 25/11/2026`**.
 2. Vì đang chưa đăng nhập, hệ thống hiển thị thông báo ngắn gọn trung lập: **`"Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ"`** (không lộ thuật ngữ đặc tả). Bấm **`Đăng nhập`** và nhập **`lan.nguyen@gmail.com` / `123456`** (hoặc dùng nút tròn nhỏ góc dưới bên phải để chuyển nhanh) → tự động quay lại trang đặt tour.
 3. **Bước 1 — Số lượng khách:** giữ mặc định **`2 Người lớn + 1 Trẻ em + 0 Em bé`**. *(Có thể thử bấm tăng lên `> 12` để demo cảnh báo **`3a` vượt số chỗ trống** rồi giảm lại.)* → Bấm **`Tiếp tục`**.
 4. **Bước 2 — Hành khách & phụ thu:** nhập thủ công hoặc mở nút tròn nhỏ góc dưới bên phải → bấm **`Điền nhanh hành khách mẫu (2 NL + 1 TE)`** (điền đủ 3 hành khách khớp `BB07`). *(Có thể thử đổi năm sinh bé Khang thành `2010` để demo ngoại lệ **`5a` sai độ tuổi** rồi đổi lại `2017`.)* → Bấm **`Tiếp tục`**.
@@ -84,8 +84,8 @@ Nút biểu tượng thanh trượt tròn nhỏ ở góc dưới bên phải m�
    - Bấm chuyển qua lại giữa **`Chuyển khoản ngân hàng`** (có nút sao chép mã đơn) và **`Thanh toán tại văn phòng`**.
    - Bấm **`Tôi đã hoàn tất thanh toán (15.100.000đ)`** → trạng thái chuyển sang **`Đã thanh toán` (`BB08`)**.
 7. *(Demo nhanh ngoại lệ `8a` và `9a`)*:
-   - **`8a` (hết chỗ đồng thời):** mở Demo Switcher → bật *"Giả lập hết chỗ khi chốt đơn"* → đặt thêm 1 đơn tới Bước 3 bấm Xác nhận → hệ thống chặn tạo đơn và báo số chỗ vừa thay đổi.
-   - **`9a` (quá hạn 24h):** tạo 1 đơn để ở trạng thái `Chờ thanh toán` → mở Demo Switcher → bấm *"Giả lập hết 24h → Hủy & hoàn chỗ (9a)"* → đơn tự hủy và hoàn lại chỗ cho `DN01`.
+   - **`8a` (hết chỗ đồng thời):** mở công cụ góc dưới phải → bật *"Giả lập hết chỗ khi chốt đơn"* → đặt thêm 1 đơn tới Bước 3 bấm Xác nhận → hệ thống chặn tạo đơn và báo biến động chỗ (không làm mất chỗ thật nên không ảnh hưởng demo `9a`).
+   - **`9a` (quá hạn 24h):** tạo 1 đơn để ở trạng thái `Chờ thanh toán` → mở công cụ góc dưới phải → bấm **`+1 ngày`** (sang **`21/11/2026`**) → đơn tự hủy và hoàn lại chỗ cho đợt khởi hành.
 
 ### Kịch bản 5.4 — `UC04`: Dịch chuyển thời gian, Đánh giá tour & Kiểm duyệt
 1. Mở **`Chuyến đi của tôi`** (`my-trips.html`). Chỉ cho giảng viên thấy các tab trạng thái gồm cả **`Đang diễn ra`** (`Chờ thanh toán`, `Đã thanh toán`, `Đang diễn ra`, `Hoàn thành`, `Đã hủy`).

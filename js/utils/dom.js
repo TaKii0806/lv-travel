@@ -103,3 +103,56 @@ export function bindDialogLightDismiss(dialog) {
     });
   }
 }
+
+export function compressImageFile(file, { maxDimension = 1280, quality = 0.78 } = {}) {
+  return new Promise((resolve, reject) => {
+    const readFallback = () => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'));
+      reader.readAsDataURL(file);
+    };
+
+    if (typeof document === 'undefined' || !file || !file.type?.startsWith('image/')) {
+      readFallback();
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        if (width > maxDimension || height > maxDimension) {
+          const ratio = Math.min(maxDimension / width, maxDimension / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(url);
+          readFallback();
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        let dataUrl = canvas.toDataURL('image/webp', quality);
+        if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        URL.revokeObjectURL(url);
+        resolve(dataUrl);
+      } catch {
+        URL.revokeObjectURL(url);
+        readFallback();
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      readFallback();
+    };
+    img.src = url;
+  });
+}

@@ -640,9 +640,13 @@
 
   .booking-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     align-items: start;
+  }
+
+  .booking-grid > * {
+    min-inline-size: 0;
   }
 
   @media (min-width: 960px) {
@@ -901,9 +905,13 @@
 
   .editor-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     align-items: start;
+  }
+
+  .editor-grid > * {
+    min-inline-size: 0;
   }
 
   @media (min-width: 1120px) {
@@ -945,7 +953,7 @@
 
   .media-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
     gap: var(--space-3);
   }
 

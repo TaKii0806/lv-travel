@@ -1,7 +1,7 @@
 import { mountShell, renderAdminSidebar } from '../components/shell.js';
 import { getSession, getAllToursForAdmin, setTourStatus, deleteTour } from '../store/lv-store.js';
 import { el, clear, icon, badge, bindDialogLightDismiss } from '../utils/dom.js';
-import { formatDateTimeVN, assetUrl } from '../utils/format.js';
+import { formatDateTimeVN, assetUrl, normalizeVi } from '../utils/format.js';
 import { showToast } from '../components/toast.js';
 
 mountShell();
@@ -37,44 +37,33 @@ function statusPill(st) {
   return badge('Đã ẩn', 'danger', 'x');
 }
 
-function render() {
-  renderAdminSidebar(document.getElementById('admin-sidebar'), 'tours');
-  clear(root);
+let tableMount = null;
+let kpiMount = null;
+let currentShellRole = null;
 
-  const session = getSession();
-  if (session.role !== 'STAFF') {
-    const ret = encodeURIComponent(window.location.href);
-    const isGuest = session.role === 'GUEST';
-    root.append(
-      el('div', { className: 'empty-state' }, [
-        el('strong', {
-          text: isGuest
-            ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ'
-            : 'Tài khoản hiện tại không có quyền truy cập dịch vụ này',
-        }),
-        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } },
-          isGuest
-            ? [el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập' })]
-            : [
-                el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Chuyển tài khoản' }),
-                el('a', { href: '../index.html', className: 'btn btn-outline', text: 'Về trang chủ' }),
-              ],
-        ),
-      ]),
-    );
-    return;
-  }
-
+function renderTableAndKpi() {
   const all = getAllToursForAdmin();
   const countPub = all.filter((t) => t.trang_thai === 'DANG_HIEN_THI').length;
   const countDraft = all.filter((t) => t.trang_thai === 'NHAP').length;
   const countHidden = all.filter((t) => t.trang_thai === 'DA_AN').length;
 
+  if (kpiMount) {
+    clear(kpiMount);
+    kpiMount.append(
+      el('div', { className: 'kpi-card' }, [el('span', { text: 'Tổng số tour' }), el('strong', { text: String(all.length) })]),
+      el('div', { className: 'kpi-card' }, [el('span', { text: 'Đang hiển thị' }), el('strong', { className: 'text-ok', text: String(countPub) })]),
+      el('div', { className: 'kpi-card' }, [el('span', { text: 'Bản nháp' }), el('strong', { style: { color: 'var(--status-warn-fg)' }, text: String(countDraft) })]),
+      el('div', { className: 'kpi-card' }, [el('span', { text: 'Đã ẩn' }), el('strong', { className: 'text-danger', text: String(countHidden) })]),
+    );
+  }
+
+  if (!tableMount) return;
+  const q = normalizeVi(searchText);
   const filtered = all.filter((t) => {
     if (statusFilter !== 'ALL' && t.trang_thai !== statusFilter) return false;
-    if (searchText.trim()) {
-      const hay = `${t.ma_tour} ${t.ten} ${t.diem_den?.ten || ''}`.toLowerCase();
-      return hay.includes(searchText.trim().toLowerCase());
+    if (q) {
+      const hay = normalizeVi(`${t.ma_tour} ${t.ten} ${t.diem_den?.ten || ''} ${t.diem_den?.tinh_thanh || ''}`);
+      return hay.includes(q);
     }
     return true;
   });
@@ -123,7 +112,7 @@ function render() {
                     showToast(res.error, 'warn', 6500);
                   } else {
                     showToast(`Đã cập nhật "${t.ma_tour}" sang "${target === 'DANG_HIEN_THI' ? 'Đang hiển thị' : 'Đã ẩn'}".`, 'ok');
-                    render();
+                    renderTableAndKpi();
                   }
                 },
               }),
@@ -141,7 +130,7 @@ function render() {
                     showToast(res.error, 'danger');
                   } else {
                     showToast(`Đã xóa tour ${t.ma_tour}.`, 'ok');
-                    render();
+                    renderTableAndKpi();
                   }
                 },
               }, icon('trash', '1em')),
@@ -152,40 +141,8 @@ function render() {
     }
   }
 
-  root.append(
-    el('div', { className: 'section-head', style: { 'margin-block-end': '0' } }, [
-      el('div', {}, [
-        el('h1', { text: 'Quản lý nội dung tour' }),
-        el('p', { className: 'text-sm text-muted mt-2', text: 'Thêm mới, cập nhật lịch trình, hình ảnh/video, bảng giá, đợt khởi hành và ẩn/hiện tour.' }),
-      ]),
-      el('a', { href: 'tour-editor.html', className: 'btn btn-accent btn-lg', text: '+ Thêm tour mới' }),
-    ]),
-    el('div', { className: 'kpi-row' }, [
-      el('div', { className: 'kpi-card' }, [el('span', { text: 'Tổng số tour' }), el('strong', { text: String(all.length) })]),
-      el('div', { className: 'kpi-card' }, [el('span', { text: 'Đang hiển thị' }), el('strong', { className: 'text-ok', text: String(countPub) })]),
-      el('div', { className: 'kpi-card' }, [el('span', { text: 'Bản nháp' }), el('strong', { style: { color: 'var(--status-warn-fg)' }, text: String(countDraft) })]),
-      el('div', { className: 'kpi-card' }, [el('span', { text: 'Đã ẩn' }), el('strong', { className: 'text-danger', text: String(countHidden) })]),
-    ]),
-    el('div', { className: 'flex flex-wrap items-center gap-3' }, [
-      el('input', {
-        type: 'search',
-        'aria-label': 'Tìm tour theo mã, tên hoặc điểm đến',
-        placeholder: 'Tìm mã tour, tên tour, điểm đến...',
-        value: searchText,
-        style: { 'inline-size': 'min(100%, 22rem)', 'min-block-size': '44px' },
-        onInput: (e) => { searchText = e.target.value; render(); },
-      }),
-      el('select', {
-        'aria-label': 'Lọc theo trạng thái tour',
-        style: { 'inline-size': 'auto', 'min-block-size': '44px' },
-        onChange: (e) => { statusFilter = e.target.value; render(); },
-      }, [
-        el('option', { value: 'ALL', selected: statusFilter === 'ALL', text: 'Tất cả trạng thái' }),
-        el('option', { value: 'DANG_HIEN_THI', selected: statusFilter === 'DANG_HIEN_THI', text: 'Đang hiển thị' }),
-        el('option', { value: 'NHAP', selected: statusFilter === 'NHAP', text: 'Nháp' }),
-        el('option', { value: 'DA_AN', selected: statusFilter === 'DA_AN', text: 'Đã ẩn' }),
-      ]),
-    ]),
+  clear(tableMount);
+  tableMount.append(
     el('div', { tabindex: '0', role: 'region', 'aria-labelledby': 'admin-tours-cap', className: 'table-wrapper' }, [
       el('table', { className: 'data-table' }, [
         el('caption', { id: 'admin-tours-cap', text: `Danh sách tour (${filtered.length})` }),
@@ -204,6 +161,90 @@ function render() {
       ]),
     ]),
   );
+}
+
+function render() {
+  renderAdminSidebar(document.getElementById('admin-sidebar'), 'tours');
+  const session = getSession();
+
+  if (session.role !== 'STAFF') {
+    currentShellRole = session.role;
+    kpiMount = null;
+    tableMount = null;
+    clear(root);
+    const ret = encodeURIComponent(window.location.href);
+    const isGuest = session.role === 'GUEST';
+    root.append(
+      el('div', { className: 'empty-state' }, [
+        el('strong', {
+          text: isGuest
+            ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ'
+            : 'Tài khoản hiện tại không có quyền truy cập dịch vụ này',
+        }),
+        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } },
+          isGuest
+            ? [el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Đăng nhập' })]
+            : [
+                el('a', { href: `../auth.html?returnUrl=${ret}`, className: 'btn btn-primary', text: 'Chuyển tài khoản' }),
+                el('a', { href: '../index.html', className: 'btn btn-outline', text: 'Về trang chủ' }),
+              ],
+        ),
+      ]),
+    );
+    return;
+  }
+
+  if (currentShellRole === 'STAFF' && tableMount && root.contains(tableMount)) {
+    renderTableAndKpi();
+    return;
+  }
+
+  currentShellRole = 'STAFF';
+  clear(root);
+  kpiMount = el('div', { className: 'kpi-row' });
+  tableMount = el('div', { id: 'admin-tours-table-mount' });
+
+  const searchInput = el('input', {
+    id: 'admin-search-input',
+    type: 'search',
+    'aria-label': 'Tìm tour theo mã, tên hoặc điểm đến',
+    placeholder: 'Tìm mã tour, tên tour, điểm đến...',
+    value: searchText,
+    style: { 'inline-size': 'min(100%, 22rem)', 'min-block-size': '44px' },
+    onInput: (e) => {
+      searchText = e.target.value;
+      renderTableAndKpi();
+    },
+  });
+
+  const statusSelect = el('select', {
+    id: 'admin-status-select',
+    'aria-label': 'Lọc theo trạng thái tour',
+    style: { 'inline-size': 'auto', 'min-block-size': '44px' },
+    onChange: (e) => {
+      statusFilter = e.target.value;
+      renderTableAndKpi();
+    },
+  }, [
+    el('option', { value: 'ALL', selected: statusFilter === 'ALL', text: 'Tất cả trạng thái' }),
+    el('option', { value: 'DANG_HIEN_THI', selected: statusFilter === 'DANG_HIEN_THI', text: 'Đang hiển thị' }),
+    el('option', { value: 'NHAP', selected: statusFilter === 'NHAP', text: 'Nháp' }),
+    el('option', { value: 'DA_AN', selected: statusFilter === 'DA_AN', text: 'Đã ẩn' }),
+  ]);
+
+  root.append(
+    el('div', { className: 'section-head', style: { 'margin-block-end': '0' } }, [
+      el('div', {}, [
+        el('h1', { text: 'Quản lý nội dung tour' }),
+        el('p', { className: 'text-sm text-muted mt-2', text: 'Thêm mới, cập nhật lịch trình, hình ảnh/video, bảng giá, đợt khởi hành và ẩn/hiện tour.' }),
+      ]),
+      el('a', { href: 'tour-editor.html', className: 'btn btn-accent btn-lg', text: '+ Thêm tour mới' }),
+    ]),
+    kpiMount,
+    el('div', { className: 'flex flex-wrap items-center gap-3' }, [searchInput, statusSelect]),
+    tableMount,
+  );
+  renderTableAndKpi();
 }
 
 render();

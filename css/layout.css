@@ -341,11 +341,15 @@
   /* ================= ADMIN SHELL ================= */
   .admin-layout {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     padding-block: var(--space-6) var(--space-12);
     inline-size: min(100% - 2rem, 86rem);
     margin-inline: auto;
+  }
+
+  .admin-main {
+    min-inline-size: 0;
   }
 
   @media (min-width: 960px) {

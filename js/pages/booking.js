@@ -9,7 +9,7 @@ import {
   getAppNowMs,
 } from '../store/lv-store.js';
 import { el, clear, icon, badge } from '../utils/dom.js';
-import { formatVND, formatDateVN, formatDateTimeVN, formatCountdown, assetUrl, calcAgeAtDate } from '../utils/format.js';
+import { formatVND, formatDateVN, formatDateTimeVN, formatCountdown, assetUrl, calcAgeAtDate, isValidEmail, isValidPhoneVN } from '../utils/format.js';
 import { showToast } from '../components/toast.js';
 
 mountShell();
@@ -43,12 +43,6 @@ function stopCountdown() {
   }
 }
 
-function defaultDob(loai) {
-  if (loai === 'NL') return '1990-09-03';
-  if (loai === 'TE') return '2017-06-21';
-  return '2025-05-10';
-}
-
 function syncPassengerSlots(customer) {
   const desired = [];
   for (let i = 0; i < state.soNL; i += 1) desired.push({ loai: 'NL', label: `Người lớn ${i + 1} (≥ 12 tuổi)` });
@@ -64,16 +58,16 @@ function syncPassengerSlots(customer) {
       next.push({
         loai: 'NL',
         label: desired[i].label,
-        ho_ten: customer.ho_ten,
-        ngay_sinh: '1990-09-03',
-        so_giay_to: '001190067890',
+        ho_ten: customer.ho_ten || '',
+        ngay_sinh: '',
+        so_giay_to: '',
       });
     } else {
       next.push({
         loai: desired[i].loai,
         label: desired[i].label,
         ho_ten: '',
-        ngay_sinh: defaultDob(desired[i].loai),
+        ngay_sinh: '',
         so_giay_to: '',
       });
     }
@@ -183,7 +177,15 @@ function renderStep4Order(orderId) {
   clear(root);
   const order = getOrderDetail(orderId);
   if (!order) {
-    root.append(el('div', { className: 'banner banner-danger', text: 'Không tìm thấy đơn đặt tour.' }));
+    root.append(
+      el('div', { className: 'empty-state' }, [
+        el('strong', { text: 'Không tìm thấy đơn đặt tour hoặc bạn không có quyền xem đơn này.' }),
+        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } }, [
+          el('a', { href: 'my-trips.html', className: 'btn btn-primary', text: 'Về Chuyến đi của tôi' }),
+          el('a', { href: 'tours.html', className: 'btn btn-outline', text: 'Tìm tour' }),
+        ]),
+      ]),
+    );
     return;
   }
 
@@ -378,6 +380,21 @@ function render() {
   }
 
   const { dot, tour, cover_url } = found;
+  if (dot.trang_thai === 'DA_DONG') {
+    clear(root);
+    root.append(
+      buildProgress(),
+      el('div', { className: 'empty-state' }, [
+        el('strong', { text: 'Đợt khởi hành này đã đóng đăng ký hoặc đã khởi hành.' }),
+        el('p', { text: `Tour "${tour.ma_tour} – ${tour.ten}" (đợt ${formatDateVN(dot.ngay_di)} – ${formatDateVN(dot.ngay_ve)}) hiện không thể đặt mới.` }),
+        el('div', { className: 'flex flex-wrap gap-3', style: { 'justify-content': 'center' } }, [
+          el('a', { href: `tour-detail.html?ma=${encodeURIComponent(tour.ma_tour)}#departures`, className: 'btn btn-primary', text: 'Chọn đợt khởi hành khác' }),
+          el('a', { href: 'tours.html', className: 'btn btn-outline', text: 'Tìm tour khác' }),
+        ]),
+      ]),
+    );
+    return;
+  }
   const tourFull = getTourDetail(tour.id).tour;
   const allDots = (tourFull?.dot_khoi_hanh || []).filter((d) => d.trang_thai === 'MO_BAN' && d.so_cho_con_trong > 0);
 
@@ -577,8 +594,13 @@ function render() {
           className: 'btn btn-primary btn-lg',
           text: 'Tiếp tục: Rà soát chi phí →',
           onClick: () => {
-            if (!state.contactEmail.trim() || !state.contactPhone.trim()) {
-              state.errorMsg = 'Vui lòng nhập đầy đủ email và số điện thoại liên hệ.';
+            if (!isValidEmail(state.contactEmail)) {
+              state.errorMsg = 'Email liên hệ không đúng định dạng (vd: ten@example.com).';
+              render();
+              return;
+            }
+            if (!isValidPhoneVN(state.contactPhone)) {
+              state.errorMsg = 'Số điện thoại liên hệ không hợp lệ (cần gồm 9–11 chữ số).';
               render();
               return;
             }
@@ -739,5 +761,11 @@ window.addEventListener('lv:clock-change', () => {
     renderStep4Order(state.createdOrderId);
   } else {
     render();
+  }
+});
+
+window.addEventListener('lv:state-change', () => {
+  if (state.step === 4 && state.createdOrderId) {
+    renderStep4Order(state.createdOrderId);
   }
 });

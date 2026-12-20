@@ -1,5 +1,5 @@
 import { createSeedState, SCHEMA_VERSION, DEFAULT_APP_TIME } from './seed-data.js';
-import { toOrderCode, calcAgeAtDate, dateDiffDays } from '../utils/format.js';
+import { toOrderCode, calcAgeAtDate, dateDiffDays, normalizeVi, isValidEmail, isValidPhoneVN } from '../utils/format.js';
 
 const STORAGE_KEY = 'lv_travel_state_v1';
 
@@ -34,8 +34,17 @@ function readRaw() {
 }
 
 function saveState(state) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    return {
+      ok: false,
+      quotaExceeded: true,
+      error: 'Bộ nhớ lưu trữ trình duyệt đã đầy. Vui lòng chọn tệp dung lượng nhỏ hơn hoặc giảm bớt số lượng ảnh/video đính kèm.',
+    };
+  }
   window.dispatchEvent(new CustomEvent('lv:state-change'));
+  return { ok: true };
 }
 
 export function getState() {
@@ -47,7 +56,9 @@ export function getState() {
   }
   const sync = syncTimeDrivenStatesInternal(state);
   if (sync.changed > 0) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch { /* ignore quota error on background sync */ }
   }
   return state;
 }
@@ -73,7 +84,7 @@ function syncTimeDrivenStatesInternal(state) {
         if (dot) {
           const seats = (order.so_nguoi_lon || 0) + (order.so_tre_em || 0) + (order.so_em_be || 0);
           dot.so_cho_con_trong = Math.min(dot.so_cho_toi_da, dot.so_cho_con_trong + seats);
-          if (dot.trang_thai === 'HET_CHO' && dot.so_cho_con_trong > 0) {
+          if (dot.trang_thai === 'HET_CHO' && dot.so_cho_con_trong > 0 && !dot.manual_full) {
             dot.trang_thai = 'MO_BAN';
           }
         }
@@ -123,7 +134,7 @@ function syncTimeDrivenStatesInternal(state) {
       dot.trang_thai = 'DA_DONG';
       changed += 1;
     } else if (dot.ngay_di > todayIso && dot.trang_thai === 'DA_DONG' && !dot.manual_closed) {
-      dot.trang_thai = dot.so_cho_con_trong > 0 ? 'MO_BAN' : 'HET_CHO';
+      dot.trang_thai = dot.manual_full || dot.so_cho_con_trong === 0 ? 'HET_CHO' : 'MO_BAN';
       changed += 1;
     }
   }
@@ -383,17 +394,16 @@ export function getTourSummary(state, tour, preferredDate = '') {
 
 export function searchTours({ q = '', date = '', maxPrice = null, days = [], types = [], vehicles = [], sort = 'nearest' } = {}) {
   const state = getState();
-  const cleanQ = String(q || '').trim().toLowerCase();
+  const cleanQ = normalizeVi(q);
   const published = state.tour.filter((t) => t.trang_thai === 'DANG_HIEN_THI');
 
   let mapped = published.map((t) => getTourSummary(state, t, date));
 
   if (cleanQ) {
     mapped = mapped.filter((t) => {
-      const hay = [t.ten, t.ma_tour, t.diem_den?.ten, t.diem_den?.tinh_thanh, t.loai_tour, t.diem_noi_bat]
+      const hay = normalizeVi([t.ten, t.ma_tour, t.diem_den?.ten, t.diem_den?.tinh_thanh, t.loai_tour, t.diem_noi_bat]
         .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
+        .join(' '));
       return hay.includes(cleanQ);
     });
   }
@@ -446,7 +456,7 @@ export function searchTours({ q = '', date = '', maxPrice = null, days = [], typ
       suggestions = published
         .map((t) => getTourSummary(state, t, ''))
         .filter((t) => {
-          const hay = `${t.ten} ${t.diem_den?.ten} ${t.diem_den?.tinh_thanh}`.toLowerCase();
+          const hay = normalizeVi(`${t.ten} ${t.diem_den?.ten || ''} ${t.diem_den?.tinh_thanh || ''}`);
           return hay.includes(cleanQ);
         });
     }
@@ -575,19 +585,23 @@ export function createBooking({ dotId, soNguoiLon, soTreEm, soEmBe, contact, pas
   if (nl < 1) {
     return { ok: false, code: 'BB06', error: 'Cần ít nhất 1 người lớn đi cùng trẻ em hoặc em bé.' };
   }
-  // Demo race condition (UC03 8a)
+  // Demo race condition (UC03 8a) — non-destructive so subsequent flows still have seats
   if (state.demoFlags.simulateSoldOutOnConfirm) {
-    const remaining = Math.max(0, Math.min(dot.so_cho_con_trong, totalGuests - 1));
-    dot.so_cho_con_trong = remaining;
-    if (remaining === 0) dot.trang_thai = 'HET_CHO';
     state.demoFlags.simulateSoldOutOnConfirm = false;
     saveState(state);
     return {
       ok: false,
       code: '8a',
-      remaining,
-      error: `Số chỗ vừa thay đổi trước khi xác nhận! Đợt này hiện chỉ còn ${remaining} chỗ trống.`,
+      remaining: dot.so_cho_con_trong,
+      error: 'Số chỗ vừa có biến động do giao dịch đồng thời khác! Đơn chưa được tạo — vui lòng kiểm tra lại số chỗ còn trống và xác nhận lại.',
     };
+  }
+  // Validate contact email & phone
+  if (!isValidEmail(contact?.email)) {
+    return { ok: false, code: '5a', error: 'Email liên hệ không đúng định dạng (vd: ten@example.com).' };
+  }
+  if (!isValidPhoneVN(contact?.so_dien_thoai)) {
+    return { ok: false, code: '5a', error: 'Số điện thoại liên hệ không hợp lệ (cần gồm 9–11 chữ số).' };
   }
   // BB04 & UC03 3a
   if (dot.trang_thai !== 'MO_BAN' || totalGuests > dot.so_cho_con_trong) {
@@ -679,6 +693,9 @@ export function payOrder(donId, hinhThuc) {
   const state = getState();
   const order = state.don_dat_tour.find((o) => o.id === donId || o.ma_don === donId);
   if (!order) return { ok: false, error: 'Không tìm thấy đơn đặt tour.' };
+  if (state.session.role === 'CUSTOMER' && order.khach_hang_id !== state.session.userId) {
+    return { ok: false, error: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.' };
+  }
   if (order.trang_thai !== 'CHO_THANH_TOAN') {
     return { ok: false, error: `Đơn đang ở trạng thái "${order.trang_thai}", không thể thanh toán.` };
   }
@@ -701,6 +718,9 @@ export function getOrderDetail(orderId) {
   const state = getState();
   const order = state.don_dat_tour.find((o) => o.id === orderId || o.ma_don === orderId);
   if (!order) return null;
+  if (state.session.role === 'CUSTOMER' && order.khach_hang_id !== state.session.userId) {
+    return null;
+  }
   const dot = state.dot_khoi_hanh.find((d) => d.id === order.dot_khoi_hanh_id);
   const tour = dot ? state.tour.find((t) => t.id === dot.tour_id) : null;
   const passengers = state.hanh_khach.filter((h) => h.don_id === order.id);
@@ -733,6 +753,9 @@ export function submitReview({ donId, soSao, diemHdv, diemLuuTru, diemAnUong, di
   const state = getState();
   const order = state.don_dat_tour.find((o) => o.id === donId);
   if (!order) return { ok: false, error: 'Không tìm thấy đơn đặt tour.' };
+  if (state.session.role === 'CUSTOMER' && order.khach_hang_id !== state.session.userId) {
+    return { ok: false, error: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.' };
+  }
   // BB11
   if (order.trang_thai !== 'HOAN_THANH') {
     return { ok: false, code: '3a', error: 'Chỉ có thể đánh giá chuyến đi đã hoàn thành.' };
@@ -779,7 +802,8 @@ export function submitReview({ donId, soSao, diemHdv, diemLuuTru, diemAnUong, di
   for (const dataUrl of photos) {
     state.anh_danh_gia.push({ id: uid('adg'), danh_gia_id: reviewId, duong_dan: dataUrl });
   }
-  saveState(state);
+  const saved = saveState(state);
+  if (!saved.ok) return saved;
   return { ok: true, review };
 }
 
@@ -1094,7 +1118,7 @@ export function saveTour(payload, { publish = false } = {}) {
   }
 
   const checklist = evaluatePublishChecklist({ ...payload, ma_tour: maTour });
-  let nextStatus = payload.trang_thai || 'NHAP';
+  let nextStatus = 'NHAP';
   let blockedPublish = false;
   if (publish) {
     if (checklist.ready) {
@@ -1103,6 +1127,8 @@ export function saveTour(payload, { publish = false } = {}) {
       nextStatus = 'NHAP';
       blockedPublish = true;
     }
+  } else {
+    nextStatus = 'NHAP';
   }
 
   const isNew = !payload.id;
@@ -1205,15 +1231,23 @@ export function saveTour(payload, { publish = false } = {}) {
       existingDot.gia_em_be = Number(dot.gia_em_be) || 0;
       existingDot.so_cho_toi_da = newMax;
       existingDot.so_cho_con_trong = Math.max(0, newMax - booked);
-      existingDot.manual_closed = dot.trang_thai === 'DA_DONG';
-      existingDot.trang_thai =
-        dot.trang_thai === 'DA_DONG'
-          ? 'DA_DONG'
-          : existingDot.so_cho_con_trong === 0
-            ? 'HET_CHO'
-            : 'MO_BAN';
+      if (dot.trang_thai === 'DA_DONG') {
+        existingDot.trang_thai = 'DA_DONG';
+        existingDot.manual_closed = true;
+        existingDot.manual_full = false;
+      } else if (dot.trang_thai === 'HET_CHO' || existingDot.so_cho_con_trong === 0) {
+        existingDot.trang_thai = 'HET_CHO';
+        existingDot.manual_full = dot.trang_thai === 'HET_CHO';
+        existingDot.manual_closed = false;
+      } else {
+        existingDot.trang_thai = 'MO_BAN';
+        existingDot.manual_full = false;
+        existingDot.manual_closed = false;
+      }
     } else {
       const maxSeats = Number(dot.so_cho_toi_da) || 20;
+      const isClosed = dot.trang_thai === 'DA_DONG';
+      const isFull = dot.trang_thai === 'HET_CHO';
       state.dot_khoi_hanh.push({
         id: uid('d'),
         tour_id: tourId,
@@ -1224,13 +1258,15 @@ export function saveTour(payload, { publish = false } = {}) {
         gia_em_be: Number(dot.gia_em_be) || 0,
         so_cho_toi_da: maxSeats,
         so_cho_con_trong: maxSeats,
-        trang_thai: dot.trang_thai === 'DA_DONG' ? 'DA_DONG' : 'MO_BAN',
-        manual_closed: dot.trang_thai === 'DA_DONG',
+        trang_thai: isClosed ? 'DA_DONG' : isFull ? 'HET_CHO' : 'MO_BAN',
+        manual_closed: isClosed,
+        manual_full: isFull,
       });
     }
   }
 
-  saveState(state);
+  const saved = saveState(state);
+  if (!saved.ok) return saved;
   return {
     ok: !blockedPublish,
     blockedPublish,

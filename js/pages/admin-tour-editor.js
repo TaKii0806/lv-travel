@@ -4,6 +4,7 @@ import {
   getDestinations,
   getAllPois,
   getTourDetail,
+  getAllToursForAdmin,
   saveTour,
   evaluatePublishChecklist,
   addDestination,
@@ -14,7 +15,7 @@ import {
 import { DN04_TEMPLATE, LOCAL_MEDIA_LIBRARY } from '../store/seed-data.js';
 import { renderTourDetailView } from '../components/tour-detail-view.js';
 import { createRouteMap } from '../components/route-map.js';
-import { el, clear, icon, badge, bindDialogLightDismiss } from '../utils/dom.js';
+import { el, clear, icon, badge, bindDialogLightDismiss, compressImageFile } from '../utils/dom.js';
 import { addDaysIso, assetUrl } from '../utils/format.js';
 import { showToast } from '../components/toast.js';
 
@@ -149,6 +150,9 @@ function handleSave(publish) {
   if (res.blockedPublish) {
     draft.id = res.tour.id;
     draft.trang_thai = 'NHAP';
+    const url = new URL(window.location.href);
+    url.searchParams.set('id', draft.id);
+    window.history.replaceState({}, '', url.toString());
     alertVariant = 'warn';
     const missingText = res.checklist.missing.map((m) => m.label).join('; ');
     alertMsg = `${res.error} Các mục còn thiếu: ${missingText}.`;
@@ -170,10 +174,10 @@ function handleSave(publish) {
   alertVariant = 'ok';
   alertMsg = publish
     ? `Đã công khai tour ${res.tour.ma_tour} thành công! Khách hàng đã có thể tìm thấy tour trên trang công khai.`
-    : `Đã lưu tour ${res.tour.ma_tour} (${res.tour.trang_thai === 'DANG_HIEN_THI' ? 'Đang hiển thị' : 'Nháp'}).`;
+    : `Đã lưu bản nháp tour ${res.tour.ma_tour}.`;
   showToast(alertMsg, 'ok');
   render();
-  if (publish) {
+  if (draft.id) {
     const url = new URL(window.location.href);
     url.searchParams.set('id', draft.id);
     window.history.replaceState({}, '', url.toString());
@@ -227,7 +231,7 @@ function render() {
     el('div', { className: 'flex flex-wrap gap-2' }, [
       el('button', { type: 'button', className: 'btn btn-secondary btn-sm', onClick: () => handleSave(false) }, 'Lưu nháp'),
       el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: openPreview }, [icon('eye', '1em'), 'Xem trước']),
-      el('button', { type: 'button', className: 'btn btn-accent btn-sm', onClick: () => handleSave(true) }, 'Công khai tour'),
+      el('button', { type: 'button', className: 'btn btn-accent btn-sm', onClick: () => handleSave(true) }, draft.trang_thai === 'DANG_HIEN_THI' ? 'Cập nhật công khai' : 'Công khai tour'),
     ]),
   ]);
 
@@ -569,7 +573,7 @@ function render() {
     id: 'ed-media-upload',
     accept: 'image/jpeg,image/png,image/webp,video/mp4,video/webm',
     multiple: true,
-    onChange: (e) => {
+    onChange: async (e) => {
       mediaErrorEl.hidden = true;
       const files = [...(e.target.files || [])];
       const allowedImg = ['image/jpeg', 'image/png', 'image/webp'];
@@ -590,18 +594,35 @@ function render() {
           mediaErrorEl.append(icon('alert', '1.1em'), `Tệp "${file.name}" quá dung lượng tối đa ${limitMb}MB.`);
           continue;
         }
-        const reader = new FileReader();
-        reader.onload = () => {
-          const isFirstImg = isImg && !draft.tu_lieu.some((m) => m.loai === 'ANH' && m.la_anh_bia);
-          draft.tu_lieu.push({
-            loai: isVid ? 'VIDEO' : 'ANH',
-            duong_dan: String(reader.result),
-            chu_thich: file.name.replace(/\.[^.]+$/, ''),
-            la_anh_bia: isFirstImg,
-          });
-          render();
-        };
-        reader.readAsDataURL(file);
+        if (isImg) {
+          try {
+            const dataUrl = await compressImageFile(file);
+            const isFirstImg = !draft.tu_lieu.some((m) => m.loai === 'ANH' && m.la_anh_bia);
+            draft.tu_lieu.push({
+              loai: 'ANH',
+              duong_dan: dataUrl,
+              chu_thich: file.name.replace(/\.[^.]+$/, ''),
+              la_anh_bia: isFirstImg,
+            });
+            render();
+          } catch {
+            mediaErrorEl.hidden = false;
+            clear(mediaErrorEl);
+            mediaErrorEl.append(icon('alert', '1.1em'), `Không thể xử lý tệp ảnh "${file.name}".`);
+          }
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            draft.tu_lieu.push({
+              loai: 'VIDEO',
+              duong_dan: String(reader.result),
+              chu_thich: file.name.replace(/\.[^.]+$/, ''),
+              la_anh_bia: false,
+            });
+            render();
+          };
+          reader.readAsDataURL(file);
+        }
       }
       e.target.value = '';
     },
@@ -648,7 +669,7 @@ function render() {
 
   const sampleMediaPicker = el('select', {
     'aria-label': 'Chọn tư liệu từ kho mẫu local',
-    style: { 'inline-size': 'auto', 'min-block-size': '40px' },
+    style: { 'inline-size': '100%', 'max-inline-size': '22rem', 'min-block-size': '40px' },
     onChange: (e) => {
       const idx = Number(e.target.value);
       if (Number.isNaN(idx) || idx < 0) return;
@@ -854,7 +875,11 @@ window.addEventListener('lv:demo-fill-dn04', () => {
     showToast('Vui lòng đăng nhập trước khi sử dụng tiện ích này.', 'warn');
     return;
   }
-  draft = { ...JSON.parse(JSON.stringify(DN04_TEMPLATE)), id: null, trang_thai: 'NHAP' };
+  const existingDraftDn04 = !draft.id
+    ? getAllToursForAdmin().find((t) => t.ma_tour === 'DN04' && t.trang_thai === 'NHAP')
+    : null;
+  const keepId = draft.id || existingDraftDn04?.id || null;
+  draft = { ...JSON.parse(JSON.stringify(DN04_TEMPLATE)), id: keepId, trang_thai: 'NHAP' };
   alertMsg = 'Đã điền dữ liệu mẫu DN04 (Đà Nẵng – Cù Lao Chàm – Hội An). Bạn có thể xem trước hoặc công khai tour.';
   alertVariant = 'info';
   render();
