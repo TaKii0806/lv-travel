@@ -380,6 +380,12 @@ export function getTourSummary(state, tour, preferredDate = '') {
     nearest = within[0] || null;
   }
 
+  const openDots = departures.filter((d) => d.trang_thai === 'MO_BAN' && d.so_cho_con_trong > 0);
+  const pricePool = openDots.length ? openDots : departures;
+  const minPrice = pricePool.length
+    ? Math.min(...pricePool.map((d) => Number(d.gia_nguoi_lon) || Infinity))
+    : null;
+
   return {
     ...tour,
     diem_den: dest,
@@ -387,8 +393,11 @@ export function getTourSummary(state, tour, preferredDate = '') {
     rating_avg: stats.avg,
     rating_count: stats.count,
     departures,
+    preferred_date: preferredDate,
+    open_departures_count: openDots.length,
+    min_price: Number.isFinite(minPrice) ? minPrice : null,
     nearest_departure: nearest,
-    any_open_departure: departures.some((d) => d.trang_thai === 'MO_BAN' && d.so_cho_con_trong > 0),
+    any_open_departure: openDots.length > 0,
   };
 }
 
@@ -1145,6 +1154,10 @@ export function saveTour(payload, { publish = false } = {}) {
     diem_khoi_hanh: String(payload.diem_khoi_hanh || 'Hà Nội').trim(),
     phuong_tien: payload.phuong_tien || 'Máy bay',
     diem_noi_bat: String(payload.diem_noi_bat || '').trim(),
+    mo_ta_tong_quan: String(payload.mo_ta_tong_quan ?? existingTour?.mo_ta_tong_quan ?? '').trim(),
+    luu_y: Array.isArray(payload.luu_y)
+      ? payload.luu_y.map((s) => String(s).trim()).filter(Boolean)
+      : (existingTour?.luu_y || []),
     dich_vu_bao_gom: (payload.dich_vu_bao_gom || []).map((s) => String(s).trim()).filter(Boolean),
     dich_vu_khong_bao_gom: (payload.dich_vu_khong_bao_gom || []).map((s) => String(s).trim()).filter(Boolean),
     phu_thu: (payload.phu_thu || []).filter((p) => p.ten?.trim()).map((p) => ({
@@ -1330,4 +1343,109 @@ export function deleteTour(tourId) {
   state.tour = state.tour.filter((t) => t.id !== tourId);
   saveState(state);
   return { ok: true };
+}
+
+export function getTourDeparturesForAdmin(tourId) {
+  const state = getState();
+  return state.dot_khoi_hanh
+    .filter((d) => d.tour_id === tourId)
+    .sort((a, b) => a.ngay_di.localeCompare(b.ngay_di))
+    .map((d) => {
+      const orderCount = state.don_dat_tour.filter((o) => o.dot_khoi_hanh_id === d.id).length;
+      const bookedSeats = Math.max(0, (Number(d.so_cho_toi_da) || 0) - (Number(d.so_cho_con_trong) || 0));
+      return { ...d, order_count: orderCount, booked_seats: bookedSeats };
+    });
+}
+
+export function addDepartureToTour(tourId, payload = {}) {
+  const state = getState();
+  if (state.session.role !== 'STAFF') {
+    return {
+      ok: false,
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
+  }
+  const tour = state.tour.find((t) => t.id === tourId);
+  if (!tour) return { ok: false, error: 'Không tìm thấy tour để thêm đợt khởi hành.' };
+
+  const ngayDi = String(payload.ngay_di || '').trim();
+  const ngayVe = String(payload.ngay_ve || '').trim();
+  if (!ngayDi || !ngayVe) {
+    return { ok: false, error: 'Vui lòng nhập đầy đủ ngày khởi hành và ngày kết thúc.' };
+  }
+  if (ngayVe < ngayDi) {
+    return { ok: false, error: 'Ngày kết thúc không được trước ngày khởi hành.' };
+  }
+  const dupDate = state.dot_khoi_hanh.some((d) => d.tour_id === tour.id && d.ngay_di === ngayDi);
+  if (dupDate) {
+    return { ok: false, error: `Tour "${tour.ma_tour}" đã có đợt khởi hành ngày ${ngayDi}.` };
+  }
+
+  const giaNguoiLon = Number(payload.gia_nguoi_lon);
+  const giaTreEm = Number(payload.gia_tre_em);
+  const giaEmBe = Number(payload.gia_em_be);
+  if (!Number.isFinite(giaNguoiLon) || giaNguoiLon <= 0) {
+    return { ok: false, error: 'Giá người lớn phải lớn hơn 0đ.' };
+  }
+  if (!Number.isFinite(giaTreEm) || giaTreEm < 0 || !Number.isFinite(giaEmBe) || giaEmBe < 0) {
+    return { ok: false, error: 'Giá trẻ em và em bé không được âm.' };
+  }
+
+  const maxSeats = Number(payload.so_cho_toi_da);
+  if (!Number.isFinite(maxSeats) || maxSeats < 1) {
+    return { ok: false, error: 'Số chỗ tối đa phải lớn hơn 0.' };
+  }
+
+  const requestedStatus = payload.trang_thai || 'MO_BAN';
+  const isClosed = requestedStatus === 'DA_DONG';
+  const isFull = requestedStatus === 'HET_CHO';
+
+  const newDot = {
+    id: uid('d'),
+    tour_id: tour.id,
+    ngay_di: ngayDi,
+    ngay_ve: ngayVe,
+    gia_nguoi_lon: Math.round(giaNguoiLon),
+    gia_tre_em: Math.round(giaTreEm),
+    gia_em_be: Math.round(giaEmBe),
+    so_cho_toi_da: Math.round(maxSeats),
+    so_cho_con_trong: isFull ? 0 : Math.round(maxSeats),
+    trang_thai: isClosed ? 'DA_DONG' : isFull ? 'HET_CHO' : 'MO_BAN',
+    manual_closed: isClosed,
+    manual_full: isFull,
+  };
+
+  state.dot_khoi_hanh.push(newDot);
+  syncTimeDrivenStatesInternal(state);
+  tour.thoi_diem_cap_nhat = new Date(getAppNowMsFromState(state)).toISOString();
+
+  const saved = saveState(state);
+  if (!saved.ok) return saved;
+  return { ok: true, departure: newDot, tour };
+}
+
+export function deleteDepartureFromTour(dotId) {
+  const state = getState();
+  if (state.session.role !== 'STAFF') {
+    return {
+      ok: false,
+      error: state.session.role === 'GUEST'
+        ? 'Vui lòng đăng nhập để tiếp tục sử dụng dịch vụ.'
+        : 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+    };
+  }
+  const dot = state.dot_khoi_hanh.find((d) => d.id === dotId);
+  if (!dot) return { ok: false, error: 'Không tìm thấy đợt khởi hành.' };
+  const hasOrders = state.don_dat_tour.some((o) => o.dot_khoi_hanh_id === dot.id);
+  if (hasOrders) {
+    return { ok: false, error: 'Đợt khởi hành này đã có đơn đặt nên không thể xóa.' };
+  }
+  const tour = state.tour.find((t) => t.id === dot.tour_id);
+  state.dot_khoi_hanh = state.dot_khoi_hanh.filter((d) => d.id !== dot.id);
+  if (tour) tour.thoi_diem_cap_nhat = new Date(getAppNowMsFromState(state)).toISOString();
+  const saved = saveState(state);
+  if (!saved.ok) return saved;
+  return { ok: true, tourId: dot.tour_id };
 }

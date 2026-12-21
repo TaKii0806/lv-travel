@@ -42,6 +42,8 @@ let draft = {
   diem_khoi_hanh: 'Hà Nội',
   phuong_tien: 'Máy bay',
   diem_noi_bat: '',
+  mo_ta_tong_quan: '',
+  luu_y: [],
   dich_vu_bao_gom: [],
   dich_vu_khong_bao_gom: [],
   phu_thu: [],
@@ -79,6 +81,8 @@ if (editId) {
       diem_khoi_hanh: t.diem_khoi_hanh,
       phuong_tien: t.phuong_tien,
       diem_noi_bat: t.diem_noi_bat || '',
+      mo_ta_tong_quan: t.mo_ta_tong_quan || '',
+      luu_y: Array.isArray(t.luu_y) ? t.luu_y.slice() : [],
       dich_vu_bao_gom: (t.dich_vu_bao_gom || []).slice(),
       dich_vu_khong_bao_gom: (t.dich_vu_khong_bao_gom || []).slice(),
       phu_thu: (t.phu_thu || []).map((p) => ({ ...p })),
@@ -367,13 +371,21 @@ function render() {
         }, ['Máy bay', 'Ô tô', 'Xe giường nằm'].map((v) => el('option', { value: v, selected: draft.phuong_tien === v, text: v }))),
       ]),
       el('div', { className: 'field' }, [
-        el('label', { for: 'ed-highlights', text: 'Điểm nổi bật' }),
+        el('label', { for: 'ed-highlights', text: 'Điểm nổi bật (mỗi dòng 1 ý)' }),
         el('textarea', {
           id: 'ed-highlights', rows: '2', text: draft.diem_noi_bat,
-          placeholder: 'Tóm tắt trải nghiệm đặc sắc nhất của tour...',
+          placeholder: 'Mỗi dòng là một điểm nhấn của hành trình...',
           onInput: (e) => { draft.diem_noi_bat = e.target.value; },
         }),
       ]),
+    ]),
+    el('div', { className: 'field' }, [
+      el('label', { for: 'ed-overview', text: 'Mô tả tổng quan chương trình' }),
+      el('textarea', {
+        id: 'ed-overview', rows: '3', text: draft.mo_ta_tong_quan,
+        placeholder: 'Giới thiệu ngắn gọn về trải nghiệm, nhịp di chuyển và đối tượng phù hợp của tour...',
+        onInput: (e) => { draft.mo_ta_tong_quan = e.target.value; },
+      }),
     ]),
   ]);
 

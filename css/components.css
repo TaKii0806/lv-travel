@@ -280,6 +280,55 @@
     margin-block-start: auto;
   }
 
+  .tour-card-dates {
+    display: grid;
+    gap: 0.45rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-page);
+    border: 1px solid var(--border-default);
+    margin-block-start: auto;
+  }
+
+  .tour-date-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .date-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.52rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--teal-100);
+    background: var(--surface-card);
+    color: var(--teal-900);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .date-pill:hover {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
+
+  .date-pill.is-full {
+    background: var(--status-danger-bg);
+    border-color: var(--status-danger-border);
+    color: var(--status-danger-fg);
+  }
+
+  .date-pill-more {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+    color: var(--text-secondary);
+  }
+
   .tour-card-footer {
     display: flex;
     flex-wrap: wrap;
@@ -689,13 +738,16 @@
     display: flex;
     gap: var(--space-1);
     overflow-x: auto;
+    scroll-snap-type: inline proximity;
     border-block-end: 1px solid var(--border-default);
     scrollbar-width: thin;
+    min-inline-size: 0;
   }
 
   .tablist [role="tab"] {
     position: relative;
     flex: none;
+    scroll-snap-align: start;
     min-block-size: 44px;
     padding-inline: 1rem;
     padding-block: 0.6rem;

@@ -465,6 +465,10 @@ export function renderAdminSidebar(container, activeKey) {
           text: '+ Thêm tour mới',
         })),
         el('li', {}, el('a', {
+          href: `${prefix}admin/tours.html?action=add-departure`,
+          text: '+ Thêm đợt khởi hành',
+        })),
+        el('li', {}, el('a', {
           href: `${prefix}admin/reviews.html`,
           'aria-current': activeKey === 'reviews' ? 'page' : null,
         }, [

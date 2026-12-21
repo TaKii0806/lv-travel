@@ -2,7 +2,7 @@
  * Dữ liệu khởi tạo bám sát Chương 5 báo cáo LV Travel & lược đồ 14 bảng Mục 9.4.
  */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 export const DEFAULT_APP_TIME = '2026-11-20T09:00:00';
 
 export function createSeedState() {
@@ -93,7 +93,18 @@ export function createSeedState() {
         so_dem: 3,
         diem_khoi_hanh: 'Hà Nội',
         phuong_tien: 'Máy bay',
-        diem_noi_bat: 'Check-in Cầu Vàng Bà Nà Hills buổi sáng ít đông; dạo phố đèn lồng Hội An và thả hoa đăng sông Hoài; ngắm Cầu Rồng lên đèn bên sông Hàn.',
+        diem_noi_bat: [
+          'Check-in Cầu Vàng và Làng Pháp tại Bà Nà Hills vào khung giờ sáng sớm ít đông.',
+          'Dạo Phố cổ Hội An rực rỡ đèn lồng, ghé Chùa Cầu và thả hoa đăng bên sông Hoài.',
+          'Khám phá danh thắng Ngũ Hành Sơn, chùa Linh Ứng và làng đá mỹ nghệ Non Nước.',
+          'Nghỉ khách sạn 4 sao gần biển Mỹ Khê, trọn gói vé máy bay khứ hồi và cáp treo Bà Nà.',
+        ].join('\n'),
+        mo_ta_tong_quan: 'Hành trình 4 ngày 3 đêm đưa quý khách khám phá trọn vẹn tam giác di sản miền Trung: nhịp sống hiện đại bên sông Hàn của Đà Nẵng, vẻ đẹp châu Âu giữa biển mây trên đỉnh Bà Nà Hills và nét cổ kính lắng đọng của Phố cổ Hội An. Lịch trình được thiết kế cân bằng giữa tham quan, ẩm thực địa phương và thời gian nghỉ ngơi tại khách sạn 4 sao sát biển Mỹ Khê.',
+        luu_y: [
+          'Vui lòng có mặt tại sân bay Nội Bài trước giờ bay tối thiểu 120 phút, mang theo CCCD/hộ chiếu còn hạn (hoặc giấy khai sinh bản sao trích lục cho trẻ em dưới 14 tuổi).',
+          'Trên đỉnh Bà Nà Hills nhiệt độ thấp hơn trung tâm Đà Nẵng khoảng 6–8°C, nên mang theo áo khoác mỏng và giày thể thao dễ đi.',
+          'Lịch trình có thể linh hoạt đảo thứ tự điểm tham quan tùy theo thời tiết thực tế nhưng vẫn đảm bảo đầy đủ các điểm đã công bố.',
+        ],
         dich_vu_bao_gom: [
           'Vé máy bay khứ hồi Hà Nội – Đà Nẵng (7kg xách tay + 20kg ký gửi)',
           'Khách sạn 4 sao gần biển Mỹ Khê (2 khách/phòng)',
@@ -130,7 +141,18 @@ export function createSeedState() {
         so_dem: 4,
         diem_khoi_hanh: 'Hà Nội',
         phuong_tien: 'Máy bay',
-        diem_noi_bat: 'Hành trình di sản miền Trung: Đại Nội Huế, thuyền rồng sông Hương, động Phong Nha kỳ vĩ và đêm Hội An lung linh.',
+        diem_noi_bat: [
+          'Hành trình liên tuyến 3 tỉnh miền Trung: Đà Nẵng – Thừa Thiên Huế – Quảng Bình trong 5 ngày.',
+          'Vượt cung đèo Hải Vân ngắm vịnh Lăng Cô và tham quan quần thể di tích Cố đô Huế.',
+          'Đi thuyền rồng trên sông Son khám phá hệ thống thạch nhũ kỳ ảo của Động Phong Nha.',
+          'Trọn vẹn không gian đèn lồng Phố cổ Hội An và danh thắng Ngũ Hành Sơn buổi sáng.',
+        ].join('\n'),
+        mo_ta_tong_quan: 'Tour di sản miền Trung 5 ngày 4 đêm lý tưởng cho du khách yêu thích lịch sử, kiến trúc cung đình và kỳ quan thiên nhiên. Quý khách sẽ lần lượt đi qua biển Mỹ Khê, Phố cổ Hội An, đèo Hải Vân, Đại Nội Huế uy nghiêm và Động Phong Nha kỳ vĩ với nhịp di chuyển hợp lý cùng hướng dẫn viên giàu kiến thức văn hóa bản địa.',
+        luu_y: [
+          'Chặng Huế – Quảng Bình di chuyển ô tô khoảng 4 tiếng mỗi chiều; quý khách dễ say xe nên chuẩn bị thuốc trước khi khởi hành.',
+          'Khi tham quan Đại Nội Huế và chùa Thiên Mụ, vui lòng mặc trang phục lịch sự (qua vai, qua gối).',
+          'Trong Động Phong Nha nền đá ẩm và nhiệt độ mát lạnh khoảng 20–22°C, khuyến khích mang giày đế bám tốt.',
+        ],
         dich_vu_bao_gom: [
           'Vé máy bay khứ hồi Hà Nội – Đà Nẵng',
           'Khách sạn 4 sao tại Đà Nẵng và Huế (4 đêm)',
@@ -162,7 +184,18 @@ export function createSeedState() {
         so_dem: 2,
         diem_khoi_hanh: 'Hà Nội',
         phuong_tien: 'Máy bay',
-        diem_noi_bat: 'Trải nghiệm resort 5 sao trực diện biển Mỹ Khê, hồ bơi vô cực, trà chiều ngắm hoàng hôn và xe riêng đưa đón sân bay.',
+        diem_noi_bat: [
+          '2 đêm nghỉ dưỡng tại resort 5 sao trực diện bãi biển Mỹ Khê với hồ bơi vô cực hướng biển.',
+          'Tặng set trà chiều ngắm hoàng hôn và 1 bữa tối hải sản cao cấp theo thực đơn riêng.',
+          'Xe riêng đưa đón sân bay Đà Nẵng, không phải chờ đợi ghép đoàn.',
+          'Lịch trình thư thả, ưu tiên không gian riêng tư và trải nghiệm nghỉ dưỡng trọn vẹn.',
+        ].join('\n'),
+        mo_ta_tong_quan: 'Dành riêng cho du khách muốn tận hưởng kỳ nghỉ cuối tuần thảnh thơi, gói nghỉ dưỡng 3 ngày 2 đêm tại Đà Nẵng kết hợp tiêu chuẩn phòng 5 sao trực diện biển Mỹ Khê, dịch vụ xe riêng đưa đón và ẩm thực chọn lọc. Không lịch trình dày đặc, mọi khoảnh khắc đều được dành cho sự thư giãn và tái tạo năng lượng.',
+        luu_y: [
+          'Giờ nhận phòng tiêu chuẩn của resort là 14:00 và trả phòng lúc 12:00; hỗ trợ nhận sớm tùy tình trạng phòng thực tế.',
+          'Gói tour đã bao gồm 2 bữa tối và set trà chiều; các bữa trưa tự túc để quý khách tự do lựa chọn theo sở thích.',
+          'Vui lòng báo trước nếu quý khách có yêu cầu giường đôi, kỷ niệm ngày cưới hoặc chế độ ăn kiêng/dị ứng hải sản.',
+        ],
         dich_vu_bao_gom: [
           'Vé máy bay khứ hồi hạng phổ thông linh hoạt',
           '2 đêm tại Resort 5 sao hướng biển kèm buffet sáng',
@@ -194,7 +227,18 @@ export function createSeedState() {
         so_dem: 2,
         diem_khoi_hanh: 'Hà Nội',
         phuong_tien: 'Xe giường nằm',
-        diem_noi_bat: 'Săn mây đỉnh Fansipan 3.143m, dạo bước ruộng bậc thang Mường Hoa và tìm hiểu văn hóa người H’Mông tại bản Cát Cát.',
+        diem_noi_bat: [
+          'Chinh phục đỉnh Fansipan 3.143m – Nóc nhà Đông Dương, săn biển mây buổi sáng.',
+          'Dạo bước bản Cát Cát tìm hiểu đời sống, nghề dệt thổ cẩm và thác Tiên Sa của người H’Mông.',
+          'Chiêm ngưỡng ruộng bậc thang thung lũng Mường Hoa và check-in nhà thờ Đá cổ Sa Pa.',
+          'Thưởng thức lẩu cá tầm, thắng cố cải mèo và các đặc sản vùng cao Tây Bắc.',
+        ].join('\n'),
+        mo_ta_tong_quan: 'Tour cố định Sa Pa 3 ngày 2 đêm khởi hành đều đặn hằng tuần bằng xe giường nằm êm ái từ Hà Nội. Chương trình đưa quý khách hòa mình vào khí hậu se lạnh quanh năm của phố núi, khám phá nét văn hóa bản địa tại bản Cát Cát, ngắm nhìn toàn cảnh thung lũng Mường Hoa và chạm tay tới cột mốc Fansipan 3.143m.',
+        luu_y: [
+          'Vé cáp treo Fansipan khứ hồi là phụ thu tùy chọn (850.000đ/khách) để phù hợp với cả khách thích leo trekking hoặc nghỉ ngơi tại thị xã.',
+          'Thời tiết trên đỉnh Fansipan và Sa Pa mùa thu – đông xuống khá lạnh (5–15°C), quý khách nên mang áo ấm, khăn choàng và giày thể thao bám tốt.',
+          'Đường đèo Lào Cai – Sa Pa có nhiều khúc cua, khuyến nghị chuẩn bị thuốc say xe nếu cần.',
+        ],
         dich_vu_bao_gom: [
           'Xe giường nằm khứ hồi Hà Nội – Sa Pa',
           'Khách sạn 3 sao trung tâm thị xã Sa Pa (2 đêm)',
@@ -226,7 +270,18 @@ export function createSeedState() {
         so_dem: 3,
         diem_khoi_hanh: 'TP.HCM',
         phuong_tien: 'Máy bay',
-        diem_noi_bat: 'Cáp treo vượt biển Hòn Thơm dài nhất thế giới, tắm biển Bãi Sao cát trắng và thưởng thức hải sản chợ đêm Dương Đông.',
+        diem_noi_bat: [
+          'Trải nghiệm tuyến cáp treo 3 dây vượt biển dài nhất thế giới tới đảo Hòn Thơm.',
+          'Tour cano 3 đảo Nam Phú Quốc: Hòn Mây Rút, Hòn Gầm Ghì – lặn ngắm san hô tự nhiên.',
+          'Tắm biển Bãi Sao cát trắng mịn và ngắm hoàng hôn tại bờ biển Tây đảo ngọc.',
+          'Tự do khám phá ẩm thực hải sản tươi sống tại chợ đêm Dương Đông.',
+        ].join('\n'),
+        mo_ta_tong_quan: 'Kỳ nghỉ 4 ngày 3 đêm tại đảo ngọc Phú Quốc đưa quý khách trải nghiệm trọn vẹn sắc xanh nhiệt đới của Nam Đảo: từ cáp treo vượt biển Hòn Thơm, hành trình cano qua những hòn đảo hoang sơ nước trong thấy đáy đến bãi cát trắng mịn Bãi Sao và nhịp sống sôi động về đêm tại chợ Dương Đông.',
+        luu_y: [
+          'Nên mang theo đồ bơi, kính râm, kem chống nắng thân thiện rạn san hô và dép đi biển khi tham gia tour cano 3 đảo.',
+          'Tùy điều kiện sóng gió từng ngày, hướng dẫn viên có thể điều chỉnh thứ tự điểm lặn để đảm bảo an toàn và tầm nhìn nước đẹp nhất.',
+          'Nước mắm Phú Quốc không được mang lên khoang hành lý xách tay máy bay; cửa hàng đối tác hỗ trợ đóng thùng ký gửi đúng chuẩn hãng bay.',
+        ],
         dich_vu_bao_gom: [
           'Vé máy bay khứ hồi TP.HCM – Phú Quốc',
           'Khách sạn 4 sao gần biển (3 đêm)',
@@ -258,7 +313,18 @@ export function createSeedState() {
         so_dem: 1,
         diem_khoi_hanh: 'Hà Nội',
         phuong_tien: 'Ô tô',
-        diem_noi_bat: 'Trải nghiệm du thuyền gỗ giữa kỳ quan vịnh Hạ Long, khám phá hang Sửng Sốt và ngắm toàn cảnh vịnh từ đỉnh Ti Tốp.',
+        diem_noi_bat: [
+          '1 đêm nghỉ dưỡng cabin hướng biển trên du thuyền 4 sao giữa kỳ quan Vịnh Hạ Long.',
+          'Khám phá Hang Sửng Sốt – một trong những hang động thạch nhũ lớn và đẹp nhất vịnh.',
+          'Chèo kayak len lỏi qua làn nước ngọc bích và leo đỉnh Đảo Ti Tốp ngắm toàn cảnh vịnh.',
+          'Xe limousine khứ hồi từ Hà Nội, 3 bữa hải sản tươi ngon ngay trên boong tàu.',
+        ].join('\n'),
+        mo_ta_tong_quan: 'Chỉ cần một dịp cuối tuần 2 ngày 1 đêm, quý khách đã có thể rời xa nhịp sống đô thị để đắm chìm trong vẻ đẹp siêu thực của Di sản Thiên nhiên Thế giới Vịnh Hạ Long. Du thuyền 4 sao đưa đoàn đi qua những đảo đá vôi kỳ vĩ, kết hợp chèo kayak, tắm biển đảo Ti Tốp và bữa tối hải sản lãng mạn giữa vịnh biển.',
+        luu_y: [
+          'Theo quy định của Ban quản lý Vịnh Hạ Long, quý khách bắt buộc mang bản gốc CCCD/hộ chiếu (hoặc giấy khai sinh cho trẻ em) để làm thủ tục ngủ đêm trên tàu.',
+          'Hành lý nên gọn nhẹ, mang theo đồ bơi, giày đế mềm chống trượt khi leo bậc đá Hang Sửng Sốt và Đảo Ti Tốp.',
+          'Hoạt động chèo kayak có thể tạm hoãn nếu Ban quản lý vịnh phát cảnh báo gió mạnh để bảo đảm an toàn.',
+        ],
         dich_vu_bao_gom: [
           'Xe limousine khứ hồi Hà Nội – Hạ Long',
           '1 đêm nghỉ dưỡng trên du thuyền 4 sao',
@@ -303,49 +369,206 @@ export function createSeedState() {
       },
     ],
     lich_trinh: [
-      // DN01 (4 ngày khớp Hình 5.2)
+      // DN01 (4 ngày)
       {
-        id: 'l1', tour_id: 't1', ngay_thu: 1, tieu_de: 'Hà Nội – Đà Nẵng – Cầu Rồng',
-        hoat_dong: 'Đón đoàn tại sân bay Nội Bài, bay vào Đà Nẵng. Nhận phòng khách sạn 4 sao gần biển Mỹ Khê, tự do tắm biển buổi chiều. Tối dạo bờ sông Hàn và chiêm ngưỡng Cầu Rồng lên đèn.',
+        id: 'l1', tour_id: 't1', ngay_thu: 1, tieu_de: 'Hà Nội – Đà Nẵng – Bán đảo Sơn Trà – Cầu Rồng',
+        hoat_dong: [
+          'Sáng (07:30 – 11:00): Hướng dẫn viên đón đoàn tại sân bay Nội Bài, làm thủ tục bay đi Đà Nẵng. Xe đón tại sân bay đưa đoàn về trung tâm thành phố.',
+          'Trưa (11:30 – 13:30): Dùng bữa trưa đặc sản miền Trung (mì Quảng, bánh tráng cuốn thịt heo hai đầu da) và về khách sạn 4 sao gần biển Mỹ Khê nhận phòng nghỉ ngơi.',
+          'Chiều (15:00 – 17:30): Dạo quanh bán đảo Sơn Trà, viếng chùa Linh Ứng Bãi Bụt và tự do tắm biển Mỹ Khê.',
+          'Tối (18:30 – 21:30): Ăn tối hải sản địa phương, tự do dạo bờ sông Hàn ngắm Cầu Rồng và cầu Sông Hàn lên đèn (xem phun lửa, phun nước vào cuối tuần lúc 21:00).',
+        ].join('\n'),
+        bua_an: 'Trưa, tối', noi_luu_tru: 'Khách sạn 4 sao gần biển Mỹ Khê',
+      },
+      {
+        id: 'l2', tour_id: 't1', ngay_thu: 2, tieu_de: 'Bà Nà Hills – Cầu Vàng – Làng Pháp',
+        hoat_dong: [
+          'Sáng (07:00 – 11:30): Dùng buffet sáng tại khách sạn. Khởi hành sớm lên Bà Nà Hills để tránh đông, trải nghiệm cáp treo đạt kỷ lục thế giới, check-in Cầu Vàng trong nắng sớm, vườn hoa Le Jardin D’Amour, hầm rượu Debay và chùa Linh Ứng Bà Nà.',
+          'Trưa (12:00 – 13:30): Thưởng thức buffet trưa hơn 70 món Á – Âu tại nhà hàng trên đỉnh núi.',
+          'Chiều (13:30 – 16:30): Tự do khám phá Làng Pháp cổ kính, vui chơi tại công viên trong nhà Fantasy Park trước khi xuống cáp treo về lại Đà Nẵng.',
+          'Tối (18:30 – 20:30): Ăn tối tại nhà hàng trung tâm Đà Nẵng, tự do khám phá chợ đêm Helio hoặc cà phê ven sông Hàn.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao gần biển Mỹ Khê',
+      },
+      {
+        id: 'l3', tour_id: 't1', ngay_thu: 3, tieu_de: 'Ngũ Hành Sơn – Làng đá Non Nước – Phố cổ Hội An',
+        hoat_dong: [
+          'Sáng (07:30 – 11:30): Ăn sáng buffet. Tham quan cụm danh thắng Ngũ Hành Sơn (động Huyền Không, chùa Tam Thai, vọng hải đài) và làng đá mỹ nghệ truyền thống Non Nước.',
+          'Trưa (12:00 – 13:30): Dùng bữa trưa tại nhà hàng địa phương và nghỉ ngơi.',
+          'Chiều (15:00 – 18:00): Khởi hành vào Phố cổ Hội An (di sản văn hóa thế giới). Đi bộ tham quan Chùa Cầu Nhật Bản, Hội quán Phúc Kiến, nhà cổ Phùng Hưng và làng nghề đèn lồng.',
+          'Tối (18:30 – 21:00): Thưởng thức bữa tối với đặc sản Hội An (cao lầu, cơm gà, hoành thánh), tự do thả hoa đăng trên sông Hoài trước khi xe đưa đoàn về lại Đà Nẵng.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao gần biển Mỹ Khê',
+      },
+      {
+        id: 'l4', tour_id: 't1', ngay_thu: 4, tieu_de: 'Đà Nẵng – Chợ Hàn – Tiễn sân bay Hà Nội',
+        hoat_dong: [
+          'Sáng (07:00 – 10:30): Dùng buffet sáng tại khách sạn. Tự do tắm biển Mỹ Khê lần cuối hoặc ghé chợ Hàn mua đặc sản miền Trung (chả bò, mực rim me, bánh khô mè) làm quà.',
+          'Trưa (11:00 – 13:00): Làm thủ tục trả phòng, xe tiễn đoàn ra sân bay Đà Nẵng đáp chuyến bay về Hà Nội. Chia tay và hẹn gặp lại quý khách.',
+        ].join('\n'),
+        bua_an: 'Sáng', noi_luu_tru: 'Không',
+      },
+      // DN02 (5 ngày)
+      {
+        id: 'l5', tour_id: 't2', ngay_thu: 1, tieu_de: 'Hà Nội – Đà Nẵng – Bán đảo Sơn Trà',
+        hoat_dong: [
+          'Sáng (08:00 – 11:30): Đón đoàn tại sân bay Đà Nẵng, khởi hành về trung tâm thành phố ngắm nhìn nhịp sống bên sông Hàn.',
+          'Trưa (12:00 – 13:30): Ăn trưa đặc sản miền Trung, nhận phòng khách sạn 4 sao nghỉ ngơi.',
+          'Chiều (15:00 – 17:30): Tham quan bán đảo Sơn Trà, chiêm bái tượng Phật Quan Âm cao 67m và thư giãn tại bãi biển Mỹ Khê.',
+          'Tối (18:30 – 21:00): Dùng bữa tối tại nhà hàng ven biển, tự do khám phá Đà Nẵng về đêm.',
+        ].join('\n'),
         bua_an: 'Trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Đà Nẵng',
       },
       {
-        id: 'l2', tour_id: 't1', ngay_thu: 2, tieu_de: 'Bà Nà Hills – Cầu Vàng',
-        hoat_dong: 'Khởi hành sớm lên cáp treo Bà Nà Hills, tham quan Cầu Vàng trong nắng sớm, vườn hoa Le Jardin D’Amour, hầm rượu Debay và Làng Pháp. Ăn trưa buffet trên đỉnh núi, chiều về lại Đà Nẵng nghỉ ngơi.',
+        id: 'l6', tour_id: 't2', ngay_thu: 2, tieu_de: 'Đà Nẵng – Ngũ Hành Sơn – Phố cổ Hội An',
+        hoat_dong: [
+          'Sáng (07:30 – 11:30): Buffet sáng tại khách sạn. Tham quan danh thắng Ngũ Hành Sơn và làng nghề chạm khắc đá Non Nước.',
+          'Trưa (12:00 – 13:30): Dùng bữa trưa với thực đơn xứ Quảng và nghỉ ngơi.',
+          'Chiều (14:30 – 17:30): Di chuyển vào Phố cổ Hội An, ghé thăm Chùa Cầu, nhà cổ Tấn Ký và các con hẻm rêu phong tường vàng.',
+          'Tối (18:00 – 21:00): Ăn tối đặc sản Hội An, tự do ngắm phố đèn lồng sông Hoài rồi quay về khách sạn tại Đà Nẵng.',
+        ].join('\n'),
         bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Đà Nẵng',
       },
       {
-        id: 'l3', tour_id: 't1', ngay_thu: 3, tieu_de: 'Ngũ Hành Sơn – Phố cổ Hội An',
-        hoat_dong: 'Buổi sáng khám phá danh thắng Ngũ Hành Sơn, chùa Linh Ứng và làng đá mỹ nghệ Non Nước. Buổi chiều di chuyển vào Phố cổ Hội An, tham quan Chùa Cầu, nhà cổ Phùng Hưng và thưởng thức cao lầu, ngắm đèn lồng sông Hoài.',
-        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Đà Nẵng',
+        id: 'l7', tour_id: 't2', ngay_thu: 3, tieu_de: 'Đèo Hải Vân – Vịnh Lăng Cô – Kinh thành Huế',
+        hoat_dong: [
+          'Sáng (07:30 – 11:30): Trả phòng, khởi hành đi Cố đô Huế qua cung đèo Hải Vân hùng vĩ, dừng chân ngắm toàn cảnh vịnh Lăng Cô từ trên cao.',
+          'Trưa (12:00 – 13:30): Ăn trưa món ăn đặc trưng Huế và nhận phòng khách sạn 4 sao tại trung tâm thành phố.',
+          'Chiều (14:30 – 17:30): Tham quan Đại Nội Huế (Ngọ Môn, Điện Thái Hòa, Thế Miếu, Hiển Lâm Các) và chùa Thiên Mụ soi bóng bên dòng sông Hương.',
+          'Tối (18:30 – 21:00): Thưởng thức bữa tối ẩm thực cung đình; tự do dạo phố đi bộ hoặc nghe ca Huế trên thuyền rồng sông Hương.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Huế',
       },
       {
-        id: 'l4', tour_id: 't1', ngay_thu: 4, tieu_de: 'Đà Nẵng – Mua sắm đặc sản – Hà Nội',
-        hoat_dong: 'Dùng buffet sáng tại khách sạn, tự do tắm biển hoặc mua sắm đặc sản miền Trung tại chợ Hàn. Trả phòng, xe đưa đoàn ra sân bay Đà Nẵng đáp chuyến bay về Hà Nội. Kết thúc chương trình.',
+        id: 'l8', tour_id: 't2', ngay_thu: 4, tieu_de: 'Huế – Vĩ tuyến 17 – Động Phong Nha',
+        hoat_dong: [
+          'Sáng (06:30 – 11:00): Ăn sáng sớm, khởi hành ra Quảng Bình dọc Quốc lộ 1A, ghé chụp ảnh lưu niệm tại khu di tích Cầu Hiền Lương – Sông Bến Hải (Vĩ tuyến 17).',
+          'Trưa (11:30 – 13:00): Dùng bữa trưa đặc sản Quảng Bình tại nhà hàng gần bến thuyền.',
+          'Chiều (13:30 – 16:00): Xuôi thuyền trên dòng sông Son khám phá Động Phong Nha – đệ nhất kỳ quan động nước với hệ thống nhũ đá lộng lẫy (Hang Bi Ký, Hang Cô Tiên, Hang Cung Đình).',
+          'Tối (19:30 – 21:00): Quay về Huế dùng bữa tối và nghỉ ngơi tại khách sạn.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Huế',
+      },
+      {
+        id: 'l9', tour_id: 't2', ngay_thu: 5, tieu_de: 'Huế – Chợ Đông Ba – Về Hà Nội',
+        hoat_dong: [
+          'Sáng (07:30 – 10:30): Ăn sáng buffet, tham quan lăng Khải Định (hoặc mua sắm đặc sản mè xửng, tôm chua, trà cung đình tại chợ Đông Ba).',
+          'Trưa (11:30 – 13:30): Dùng bữa trưa tại Huế, sau đó xe đưa đoàn ra sân bay Phú Bài / Đà Nẵng đáp chuyến bay về Hà Nội. Kết thúc chương trình.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa', noi_luu_tru: 'Không',
+      },
+      // DN03 (3 ngày)
+      {
+        id: 'l10', tour_id: 't3', ngay_thu: 1, tieu_de: 'Check-in Resort 5 sao Mỹ Khê – Trà chiều hoàng hôn',
+        hoat_dong: [
+          'Chiều (14:00 – 17:30): Xe riêng đón quý khách tại sân bay Đà Nẵng đưa thẳng về resort 5 sao trực diện biển Mỹ Khê. Nhận phòng, thư giãn tại hồ bơi vô cực và thưởng thức set trà chiều ngắm hoàng hôn hướng biển.',
+          'Tối (18:30 – 20:30): Dùng bữa tối set menu ẩm thực Á – Âu tại nhà hàng trong khuôn viên resort. Tự do tản bộ dọc bãi biển riêng.',
+        ].join('\n'),
+        bua_an: 'Tối', noi_luu_tru: 'Resort 5 sao Mỹ Khê',
+      },
+      {
+        id: 'l11', tour_id: 't3', ngay_thu: 2, tieu_de: 'Ngày nghỉ dưỡng biển & Bữa tối hải sản cao cấp',
+        hoat_dong: [
+          'Sáng (07:00 – 10:00): Thưởng thức buffet sáng phong phú với tầm nhìn hướng biển. Tự do tắm biển, chèo SUP hoặc trải nghiệm phòng gym/xông hơi tại resort.',
+          'Chiều (14:00 – 17:30): Quý khách tự do nghỉ ngơi hoặc đặt dịch vụ spa trị liệu (tự túc). Xe hỗ trợ đưa khách dạo Cầu Rồng và trung tâm thành phố nếu có nhu cầu.',
+          'Tối (18:30 – 21:00): Thưởng thức bữa tối hải sản cao cấp với tôm hùm/ghẹ hấp, hàu nướng và đặc sản tươi sống miền Trung.',
+        ].join('\n'),
+        bua_an: 'Sáng, tối', noi_luu_tru: 'Resort 5 sao Mỹ Khê',
+      },
+      {
+        id: 'l12', tour_id: 't3', ngay_thu: 3, tieu_de: 'Thư giãn buổi sáng – Trả phòng – Về Hà Nội',
+        hoat_dong: [
+          'Sáng (07:30 – 11:30): Dùng buffet sáng muộn thảnh thơi, tự do tắm nắng hoặc chụp ảnh lưu niệm tại hồ bơi vô cực.',
+          'Trưa (12:00): Làm thủ tục trả phòng, xe riêng đưa quý khách ra sân bay Đà Nẵng đáp chuyến bay về Hà Nội. Kết thúc kỳ nghỉ dưỡng.',
+        ].join('\n'),
         bua_an: 'Sáng', noi_luu_tru: 'Không',
       },
-      // DN02
-      { id: 'l5', tour_id: 't2', ngay_thu: 1, tieu_de: 'Hà Nội – Đà Nẵng – Bán đảo Sơn Trà', hoat_dong: 'Đón đoàn tại sân bay Đà Nẵng, tham quan biển Mỹ Khê và dạo phố đêm sông Hàn.', bua_an: 'Trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Đà Nẵng' },
-      { id: 'l6', tour_id: 't2', ngay_thu: 2, tieu_de: 'Đà Nẵng – Ngũ Hành Sơn – Hội An', hoat_dong: 'Tham quan Ngũ Hành Sơn buổi sáng và Phố cổ Hội An buổi chiều tối.', bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Đà Nẵng' },
-      { id: 'l7', tour_id: 't2', ngay_thu: 3, tieu_de: 'Đèo Hải Vân – Kinh thành Huế', hoat_dong: 'Vượt đèo Hải Vân đến cố đô Huế, tham quan Ngọ Môn và Hoàng thành.', bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Huế' },
-      { id: 'l8', tour_id: 't2', ngay_thu: 4, tieu_de: 'Huế – Động Phong Nha', hoat_dong: 'Khởi hành đi Quảng Bình, đi thuyền khám phá Động Phong Nha.', bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Huế' },
-      { id: 'l9', tour_id: 't2', ngay_thu: 5, tieu_de: 'Huế – Đà Nẵng – Hà Nội', hoat_dong: 'Tự do mua sắm mè xửng, đưa đoàn ra sân bay về Hà Nội.', bua_an: 'Sáng, trưa', noi_luu_tru: 'Không' },
-      // DN03
-      { id: 'l10', tour_id: 't3', ngay_thu: 1, tieu_de: 'Check-in Resort 5 sao Mỹ Khê', hoat_dong: 'Xe riêng đón tại sân bay, nghỉ dưỡng tại hồ bơi vô cực và thưởng thức trà chiều hướng biển.', bua_an: 'Tối', noi_luu_tru: 'Resort 5 sao Mỹ Khê' },
-      { id: 'l11', tour_id: 't3', ngay_thu: 2, tieu_de: 'Thư giãn biển & Dạo đêm Cầu Rồng', hoat_dong: 'Ngày tự do nghỉ dưỡng tại bãi biển riêng, chiều tham quan Cầu Rồng và dùng bữa tối hải sản.', bua_an: 'Sáng, tối', noi_luu_tru: 'Resort 5 sao Mỹ Khê' },
-      { id: 'l12', tour_id: 't3', ngay_thu: 3, tieu_de: 'Trả phòng – Về Hà Nội', hoat_dong: 'Ăn sáng buffet, trả phòng lúc 12:00, xe riêng đưa ra sân bay.', bua_an: 'Sáng', noi_luu_tru: 'Không' },
-      // SP01
-      { id: 'l13', tour_id: 't4', ngay_thu: 1, tieu_de: 'Hà Nội – Sa Pa – Bản Cát Cát', hoat_dong: 'Di chuyển xe giường nằm lên Sa Pa, chiều đi bộ khám phá bản Cát Cát.', bua_an: 'Trưa, tối', noi_luu_tru: 'Khách sạn 3 sao Sa Pa' },
-      { id: 'l14', tour_id: 't4', ngay_thu: 2, tieu_de: 'Chinh phục Fansipan – Thung lũng Mường Hoa', hoat_dong: 'Sáng chinh phục đỉnh Fansipan, chiều tham quan ruộng bậc thang Mường Hoa.', bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 3 sao Sa Pa' },
-      { id: 'l15', tour_id: 't4', ngay_thu: 3, tieu_de: 'Chợ Sa Pa – Về Hà Nội', hoat_dong: 'Mua sắm thổ cẩm, đồ khô Tây Bắc và lên xe về Hà Nội.', bua_an: 'Sáng, trưa', noi_luu_tru: 'Không' },
-      // PQ01
-      { id: 'l16', tour_id: 't5', ngay_thu: 1, tieu_de: 'TP.HCM – Phú Quốc – Chợ đêm', hoat_dong: 'Đáp chuyến bay ra đảo ngọc, nhận phòng và dạo chợ đêm Dương Đông.', bua_an: 'Trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Phú Quốc' },
-      { id: 'l17', tour_id: 't5', ngay_thu: 2, tieu_de: 'Cáp treo Hòn Thơm – Cano 3 đảo', hoat_dong: 'Trải nghiệm cáp treo vượt biển và lặn ngắm san hô.', bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Phú Quốc' },
-      { id: 'l18', tour_id: 't5', ngay_thu: 3, tieu_de: 'Bãi Sao – Hoàng hôn biển Tây', hoat_dong: 'Tắm biển Bãi Sao cát trắng, thưởng thức hoàng hôn rực rỡ.', bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao Phú Quốc' },
-      { id: 'l19', tour_id: 't5', ngay_thu: 4, tieu_de: 'Mua đặc sản – Về TP.HCM', hoat_dong: 'Tham quan nhà thùng nước mắm, tiễn sân bay.', bua_an: 'Sáng', noi_luu_tru: 'Không' },
-      // HL01
-      { id: 'l20', tour_id: 't6', ngay_thu: 1, tieu_de: 'Hà Nội – Du thuyền – Hang Sửng Sốt', hoat_dong: 'Lên du thuyền 4 sao, ăn trưa hải sản trên vịnh và tham quan Hang Sửng Sốt.', bua_an: 'Trưa, tối', noi_luu_tru: 'Du thuyền 4 sao Vịnh Hạ Long' },
-      { id: 'l21', tour_id: 't6', ngay_thu: 2, tieu_de: 'Đảo Ti Tốp – Về Hà Nội', hoat_dong: 'Ngắm bình minh trên boong tàu, leo đảo Ti Tốp và trở về Hà Nội.', bua_an: 'Sáng, trưa', noi_luu_tru: 'Không' },
+      // SP01 (3 ngày)
+      {
+        id: 'l13', tour_id: 't4', ngay_thu: 1, tieu_de: 'Hà Nội – Sa Pa – Bản Cát Cát',
+        hoat_dong: [
+          'Sáng (06:30 – 12:30): Khởi hành từ Hà Nội bằng xe giường nằm cabin cao cấp theo cao tốc Nội Bài – Lào Cai, dừng nghỉ giữa đường ngắm cảnh núi rừng Tây Bắc.',
+          'Trưa (12:30 – 14:00): Đến thị xã Sa Pa, ăn trưa món địa phương (cá suối, lợn bản) và nhận phòng khách sạn 3 sao trung tâm.',
+          'Chiều (14:30 – 17:30): Đi bộ khám phá bản Cát Cát của người H’Mông, tham quan thác Tiên Sa, nhà máy thủy điện cũ, xưởng dệt thổ cẩm và chụp ảnh bên guồng nước truyền thống.',
+          'Tối (18:30 – 21:00): Dùng bữa tối lẩu cá tầm nóng hổi giữa tiết trời se lạnh, tự do dạo nhà thờ Đá cổ và chợ đêm Sa Pa.',
+        ].join('\n'),
+        bua_an: 'Trưa, tối', noi_luu_tru: 'Khách sạn 3 sao trung tâm Sa Pa',
+      },
+      {
+        id: 'l14', tour_id: 't4', ngay_thu: 2, tieu_de: 'Đỉnh Fansipan 3.143m – Thung lũng Mường Hoa',
+        hoat_dong: [
+          'Sáng (07:00 – 11:30): Dùng bữa sáng tại khách sạn. Di chuyển tới ga cáp treo Sun World Fansipan Legend chinh phục đỉnh Fansipan 3.143m – Nóc nhà Đông Dương, chiêm bái quần thể tâm linh và săn biển mây (vé cáp treo tùy chọn).',
+          'Trưa (12:00 – 13:30): Thưởng thức bữa trưa đặc sản vùng cao Tây Bắc.',
+          'Chiều (14:30 – 17:30): Tham quan thung lũng Mường Hoa, ngắm nhìn những thửa ruộng bậc thang uốn lượn tuyệt đẹp và tìm hiểu nét văn hóa bản Lao Chải – Tả Van.',
+          'Tối (18:30 – 21:00): Ăn tối tại nhà hàng địa phương, tự do thưởng thức đồ nướng xiên que và trà gừng nóng tại phố Cầu Mây.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 3 sao trung tâm Sa Pa',
+      },
+      {
+        id: 'l15', tour_id: 't4', ngay_thu: 3, tieu_de: 'Núi Hàm Rồng / Chợ Sa Pa – Về Hà Nội',
+        hoat_dong: [
+          'Sáng (07:00 – 11:00): Dùng bữa sáng. Tự do dạo chợ trung tâm Sa Pa mua sắm hạt dẻ, thịt trâu gác bếp, nấm hương rừng và vải thổ cẩm (hoặc tự chọn dạo cổng trời núi Hàm Rồng).',
+          'Trưa (11:30 – 13:00): Làm thủ tục trả phòng, ăn trưa trước khi lên xe giường nằm về lại Hà Nội (dự kiến về đến Hà Nội khoảng 19:30).',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa', noi_luu_tru: 'Không',
+      },
+      // PQ01 (4 ngày)
+      {
+        id: 'l16', tour_id: 't5', ngay_thu: 1, tieu_de: 'TP.HCM – Phú Quốc – Chợ đêm Dương Đông',
+        hoat_dong: [
+          'Sáng (08:30 – 11:00): Đáp chuyến bay từ TP.HCM ra sân bay Phú Quốc, xe và HDV đón đoàn di chuyển về trung tâm Dương Đông.',
+          'Trưa (11:30 – 13:30): Ăn trưa đặc sản đảo ngọc (gỏi cá trích, bún quậy), nhận phòng khách sạn 4 sao gần biển nghỉ ngơi.',
+          'Chiều (15:00 – 17:30): Tham quan Dinh Cậu, Dinh Bà và tự do tắm biển ngắm ánh nắng chiều nhiệt đới.',
+          'Tối (18:30 – 21:00): Dùng bữa tối tại nhà hàng địa phương, tự do dạo chợ đêm Dương Đông thưởng thức hải sản nướng và kem cuộn.',
+        ].join('\n'),
+        bua_an: 'Trưa, tối', noi_luu_tru: 'Khách sạn 4 sao gần biển Phú Quốc',
+      },
+      {
+        id: 'l17', tour_id: 't5', ngay_thu: 2, tieu_de: 'Cáp treo Hòn Thơm – Cano 3 đảo Nam Phú Quốc',
+        hoat_dong: [
+          'Sáng (07:00 – 11:30): Buffet sáng tại khách sạn. Di chuyển xuống cảng An Thới, lên cano cao tốc tham quan 3 đảo đẹp nhất Nam Phú Quốc (Hòn Móng Tay, Hòn Gầm Ghì, Hòn Mây Rút), tự do tắm biển và lặn ngắm san hô.',
+          'Trưa (12:00 – 13:30): Dùng bữa trưa hải sản ngay trên đảo và nghỉ ngơi dưới hàng dừa xanh mát.',
+          'Chiều (14:00 – 17:00): Trải nghiệm tuyến cáp treo 3 dây vượt biển dài nhất thế giới sang đảo Hòn Thơm, vui chơi tại công viên nước Aquatopia và chụp ảnh check-in Thị trấn Hoàng Hôn.',
+          'Tối (18:30 – 20:30): Ăn tối tại nhà hàng trung tâm, nghỉ ngơi tự do.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao gần biển Phú Quốc',
+      },
+      {
+        id: 'l18', tour_id: 't5', ngay_thu: 3, tieu_de: 'Bãi Sao cát trắng – Cơ sở ngọc trai – Hoàng hôn biển Tây',
+        hoat_dong: [
+          'Sáng (07:30 – 11:30): Dùng buffet sáng. Ghé thăm chùa Hộ Quốc tựa lưng vào núi nhìn ra biển xanh, sau đó di chuyển tới Bãi Sao – bãi biển cát trắng mịn nổi tiếng nhất Phú Quốc để tắm biển và chụp ảnh.',
+          'Trưa (12:00 – 13:30): Ăn trưa hải sản ven biển Bãi Sao.',
+          'Chiều (14:30 – 17:30): Tham quan cơ sở nuôi cấy ngọc trai Phú Quốc, tự do nghỉ ngơi và ngắm hoàng hôn rực rỡ tại bờ biển Tây đảo ngọc.',
+          'Tối (18:30 – 20:30): Thưởng thức bữa tối đặc sản cuối cùng tại Phú Quốc, tự do mua sắm quà lưu niệm.',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa, tối', noi_luu_tru: 'Khách sạn 4 sao gần biển Phú Quốc',
+      },
+      {
+        id: 'l19', tour_id: 't5', ngay_thu: 4, tieu_de: 'Nhà thùng nước mắm – Tiễn sân bay về TP.HCM',
+        hoat_dong: [
+          'Sáng (07:00 – 11:00): Dùng buffet sáng tại khách sạn. Ghé thăm nhà thùng nước mắm truyền thống và vườn tiêu Phú Quốc (rút gọn theo góp ý để ưu tiên thời gian nghỉ biển). Làm thủ tục trả phòng và tiễn sân bay về TP.HCM.',
+        ].join('\n'),
+        bua_an: 'Sáng', noi_luu_tru: 'Không',
+      },
+      // HL01 (2 ngày)
+      {
+        id: 'l20', tour_id: 't6', ngay_thu: 1, tieu_de: 'Hà Nội – Du thuyền Vịnh Hạ Long – Hang Sửng Sốt',
+        hoat_dong: [
+          'Sáng (08:00 – 11:30): Xe limousine đón quý khách tại khu vực Phố cổ Hà Nội khởi hành qua cao tốc tới cảng tàu quốc tế Tuần Châu.',
+          'Trưa (12:00 – 13:30): Làm thủ tục lên du thuyền 4 sao, nhận cabin hướng biển và dùng bữa trưa hải sản tươi ngon khi tàu bắt đầu lướt qua hòn Chó Đá, hòn Đỉnh Hương và hòn Gà Chọi.',
+          'Chiều (14:30 – 17:30): Khám phá Hang Sửng Sốt – hang động thạch nhũ kỳ vĩ bậc nhất vịnh. Trở lại khu vực nước lặng để chèo kayak hoặc bơi lội tự do, sau đó ngắm hoàng hôn trên boong tàu (Sunset Party).',
+          'Tối (19:00 – 21:30): Thưởng thức bữa tối hải sản trên du thuyền, tự do tham gia câu mực đêm hoặc thư giãn tại sundeck giữa vịnh biển tĩnh lặng.',
+        ].join('\n'),
+        bua_an: 'Trưa, tối', noi_luu_tru: 'Cabin 4 sao trên du thuyền Vịnh Hạ Long',
+      },
+      {
+        id: 'l21', tour_id: 't6', ngay_thu: 2, tieu_de: 'Bình minh trên vịnh – Đảo Ti Tốp – Về Hà Nội',
+        hoat_dong: [
+          'Sáng (06:30 – 09:30): Ngắm bình minh trên boong tàu và dùng bữa sáng nhẹ (trà, cà phê, bánh ngọt). Tàu cập bến Đảo Ti Tốp — quý khách có thể tắm biển cát trắng hình vầng trăng khuyết hoặc leo 400 bậc đá lên đỉnh núi ngắm toàn cảnh 360° Vịnh Hạ Long.',
+          'Trưa (10:00 – 12:00): Làm thủ tục trả cabin, dùng bữa trưa hải sản sớm trong lúc tàu quay về cảng Tuần Châu. Xe limousine đưa đoàn về lại Hà Nội (dự kiến tới nơi khoảng 15:30).',
+        ].join('\n'),
+        bua_an: 'Sáng, trưa', noi_luu_tru: 'Không',
+      },
     ],
     lich_trinh_diem_tham_quan: [
       // DN01 (khớp Hình 5.2: l1 -> Cầu Rồng, l2 -> Bà Nà Hills, l3 -> Ngũ Hành Sơn + Phố cổ Hội An, l4 -> không điểm mới)
@@ -405,7 +628,7 @@ export function createSeedState() {
       { id: 'a15', tour_id: 't7', loai: 'ANH', duong_dan: 'assets/media/dn04-culaocham.webp', chu_thich: 'Biển xanh Nha Trang', la_anh_bia: true },
     ],
     dot_khoi_hanh: [
-      // DN01 (4N3Đ)
+      // DN01 (4N3Đ — 5 đợt sắp tới + 1 đợt cũ đã đóng)
       {
         id: 'd1', tour_id: 't1', ngay_di: '2026-11-22', ngay_ve: '2026-11-25',
         gia_nguoi_lon: 5490000, gia_tre_em: 4120000, gia_em_be: 1000000,
@@ -417,15 +640,45 @@ export function createSeedState() {
         so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false, manual_full: true,
       },
       {
+        id: 'd1c', tour_id: 't1', ngay_di: '2026-12-06', ngay_ve: '2026-12-09',
+        gia_nguoi_lon: 5290000, gia_tre_em: 3970000, gia_em_be: 950000,
+        so_cho_toi_da: 30, so_cho_con_trong: 18, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd1d', tour_id: 't1', ngay_di: '2026-12-13', ngay_ve: '2026-12-16',
+        gia_nguoi_lon: 5590000, gia_tre_em: 4190000, gia_em_be: 1000000,
+        so_cho_toi_da: 30, so_cho_con_trong: 22, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd1e', tour_id: 't1', ngay_di: '2026-12-20', ngay_ve: '2026-12-23',
+        gia_nguoi_lon: 5890000, gia_tre_em: 4420000, gia_em_be: 1100000,
+        so_cho_toi_da: 30, so_cho_con_trong: 15, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
         id: 'd_old', tour_id: 't1', ngay_di: '2026-10-10', ngay_ve: '2026-10-13',
         gia_nguoi_lon: 5290000, gia_tre_em: 3990000, gia_em_be: 950000,
         so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'DA_DONG', manual_closed: true, manual_full: false,
       },
-      // DN02 (5N4Đ — gần ngày 20/11 là d2 HẾT CHỖ)
+      // DN02 (5N4Đ — gần ngày 20/11 là d2 HẾT CHỖ, kèm 3 đợt khác tháng 12)
       {
         id: 'd2', tour_id: 't2', ngay_di: '2026-11-22', ngay_ve: '2026-11-26',
         gia_nguoi_lon: 5990000, gia_tre_em: 4490000, gia_em_be: 1100000,
         so_cho_toi_da: 25, so_cho_con_trong: 0, trang_thai: 'HET_CHO', manual_closed: false, manual_full: true,
+      },
+      {
+        id: 'd2b', tour_id: 't2', ngay_di: '2026-12-02', ngay_ve: '2026-12-06',
+        gia_nguoi_lon: 5990000, gia_tre_em: 4490000, gia_em_be: 1100000,
+        so_cho_toi_da: 25, so_cho_con_trong: 16, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd2c', tour_id: 't2', ngay_di: '2026-12-09', ngay_ve: '2026-12-13',
+        gia_nguoi_lon: 6190000, gia_tre_em: 4640000, gia_em_be: 1150000,
+        so_cho_toi_da: 25, so_cho_con_trong: 20, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd2d', tour_id: 't2', ngay_di: '2026-12-18', ngay_ve: '2026-12-22',
+        gia_nguoi_lon: 6490000, gia_tre_em: 4870000, gia_em_be: 1200000,
+        so_cho_toi_da: 25, so_cho_con_trong: 11, trang_thai: 'MO_BAN', manual_closed: false,
       },
       // DN03 (3N2Đ — đặt 20/11, quá hạn 21/11, đang đi 23/11, hoàn thành 25/11)
       {
@@ -433,7 +686,22 @@ export function createSeedState() {
         gia_nguoi_lon: 8900000, gia_tre_em: 6680000, gia_em_be: 1500000,
         so_cho_toi_da: 20, so_cho_con_trong: 6, trang_thai: 'MO_BAN', manual_closed: false,
       },
-      // SP01 (3N2Đ)
+      {
+        id: 'd3b', tour_id: 't3', ngay_di: '2026-11-27', ngay_ve: '2026-11-29',
+        gia_nguoi_lon: 9200000, gia_tre_em: 6900000, gia_em_be: 1500000,
+        so_cho_toi_da: 20, so_cho_con_trong: 10, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd3c', tour_id: 't3', ngay_di: '2026-12-04', ngay_ve: '2026-12-06',
+        gia_nguoi_lon: 8900000, gia_tre_em: 6680000, gia_em_be: 1500000,
+        so_cho_toi_da: 20, so_cho_con_trong: 14, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd3d', tour_id: 't3', ngay_di: '2026-12-18', ngay_ve: '2026-12-20',
+        gia_nguoi_lon: 9500000, gia_tre_em: 7120000, gia_em_be: 1600000,
+        so_cho_toi_da: 20, so_cho_con_trong: 8, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      // SP01 (3N2Đ — tour cố định hằng tuần, 5 đợt sắp tới)
       {
         id: 'd5', tour_id: 't4', ngay_di: '2026-11-22', ngay_ve: '2026-11-24',
         gia_nguoi_lon: 3490000, gia_tre_em: 2620000, gia_em_be: 600000,
@@ -444,17 +712,62 @@ export function createSeedState() {
         gia_nguoi_lon: 3490000, gia_tre_em: 2620000, gia_em_be: 600000,
         so_cho_toi_da: 28, so_cho_con_trong: 20, trang_thai: 'MO_BAN', manual_closed: false,
       },
-      // PQ01 (4N3Đ)
+      {
+        id: 'd5c', tour_id: 't4', ngay_di: '2026-12-05', ngay_ve: '2026-12-07',
+        gia_nguoi_lon: 3690000, gia_tre_em: 2770000, gia_em_be: 650000,
+        so_cho_toi_da: 28, so_cho_con_trong: 22, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd5d', tour_id: 't4', ngay_di: '2026-12-12', ngay_ve: '2026-12-14',
+        gia_nguoi_lon: 3690000, gia_tre_em: 2770000, gia_em_be: 650000,
+        so_cho_toi_da: 28, so_cho_con_trong: 16, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd5e', tour_id: 't4', ngay_di: '2026-12-19', ngay_ve: '2026-12-21',
+        gia_nguoi_lon: 3890000, gia_tre_em: 2920000, gia_em_be: 700000,
+        so_cho_toi_da: 28, so_cho_con_trong: 9, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      // PQ01 (4N3Đ — 4 đợt sắp tới)
       {
         id: 'd6', tour_id: 't5', ngay_di: '2026-11-26', ngay_ve: '2026-11-29',
         gia_nguoi_lon: 6790000, gia_tre_em: 5090000, gia_em_be: 1200000,
         so_cho_toi_da: 24, so_cho_con_trong: 8, trang_thai: 'MO_BAN', manual_closed: false,
       },
-      // HL01 (2N1Đ)
+      {
+        id: 'd6b', tour_id: 't5', ngay_di: '2026-12-03', ngay_ve: '2026-12-06',
+        gia_nguoi_lon: 6590000, gia_tre_em: 4940000, gia_em_be: 1150000,
+        so_cho_toi_da: 24, so_cho_con_trong: 15, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd6c', tour_id: 't5', ngay_di: '2026-12-10', ngay_ve: '2026-12-13',
+        gia_nguoi_lon: 6790000, gia_tre_em: 5090000, gia_em_be: 1200000,
+        so_cho_toi_da: 24, so_cho_con_trong: 18, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd6d', tour_id: 't5', ngay_di: '2026-12-17', ngay_ve: '2026-12-20',
+        gia_nguoi_lon: 7190000, gia_tre_em: 5390000, gia_em_be: 1250000,
+        so_cho_toi_da: 24, so_cho_con_trong: 12, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      // HL01 (2N1Đ — 4 đợt sắp tới + 1 đợt cũ đã đóng)
       {
         id: 'd7', tour_id: 't6', ngay_di: '2026-11-22', ngay_ve: '2026-11-23',
         gia_nguoi_lon: 2890000, gia_tre_em: 2150000, gia_em_be: 500000,
         so_cho_toi_da: 30, so_cho_con_trong: 18, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd7b', tour_id: 't6', ngay_di: '2026-11-28', ngay_ve: '2026-11-29',
+        gia_nguoi_lon: 2890000, gia_tre_em: 2150000, gia_em_be: 500000,
+        so_cho_toi_da: 30, so_cho_con_trong: 14, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd7c', tour_id: 't6', ngay_di: '2026-12-05', ngay_ve: '2026-12-06',
+        gia_nguoi_lon: 2990000, gia_tre_em: 2240000, gia_em_be: 550000,
+        so_cho_toi_da: 30, so_cho_con_trong: 22, trang_thai: 'MO_BAN', manual_closed: false,
+      },
+      {
+        id: 'd7d', tour_id: 't6', ngay_di: '2026-12-12', ngay_ve: '2026-12-13',
+        gia_nguoi_lon: 2990000, gia_tre_em: 2240000, gia_em_be: 550000,
+        so_cho_toi_da: 30, so_cho_con_trong: 20, trang_thai: 'MO_BAN', manual_closed: false,
       },
       {
         id: 'd7_old', tour_id: 't6', ngay_di: '2026-10-18', ngay_ve: '2026-10-19',
@@ -845,7 +1158,16 @@ export const DN04_TEMPLATE = {
   so_dem: 2,
   diem_khoi_hanh: 'Hà Nội',
   phuong_tien: 'Máy bay',
-  diem_noi_bat: 'Lặn ngắm san hô Cù Lao Chàm, thưởng thức hải sản tươi trên đảo và dạo Phố cổ Hội An về đêm.',
+  diem_noi_bat: [
+    'Đi cano cao tốc ra khu dự trữ sinh quyển thế giới Cù Lao Chàm và lặn ngắm san hô.',
+    'Khám phá Giếng cổ Chăm, chùa Hải Tạng, chợ quê Tân Hiệp và thưởng thức hải sản tươi.',
+    'Dạo Phố cổ Hội An rực rỡ đèn lồng và thả hoa đăng sông Hoài.',
+  ].join('\n'),
+  mo_ta_tong_quan: 'Hành trình 3 ngày 2 đêm kết hợp giữa biển đảo hoang sơ Cù Lao Chàm và không gian di sản Phố cổ Hội An. Phù hợp với nhóm bạn và gia đình muốn trải nghiệm lặn ngắm san hô, thưởng thức hải sản tươi ngay trên đảo và nghỉ đêm thư thả giữa lòng phố cổ.',
+  luu_y: [
+    'Đảo Cù Lao Chàm áp dụng quy định hạn chế túi nilon; quý khách vui lòng mang túi vải và bình nước cá nhân.',
+    'Chuyến cano ra đảo phụ thuộc vào tình hình sóng biển; trong trường hợp thời tiết xấu, lịch trình sẽ điều chỉnh sang điểm tham quan đất liền tương đương.',
+  ],
   dich_vu_bao_gom: [
     'Vé máy bay khứ hồi Hà Nội – Đà Nẵng',
     'Khách sạn 4 sao gần biển (2 đêm)',
@@ -865,16 +1187,26 @@ export const DN04_TEMPLATE = {
   lich_trinh: [
     {
       ngay_thu: 1,
-      tieu_de: 'Hà Nội – Đà Nẵng – Hội An',
-      hoat_dong: 'Đón đoàn tại sân bay Đà Nẵng, di chuyển vào Phố cổ Hội An nhận phòng và tham quan buổi tối.',
+      tieu_de: 'Hà Nội – Đà Nẵng – Phố cổ Hội An',
+      hoat_dong: [
+        'Sáng (07:30 – 11:00): Đón đoàn tại sân bay Nội Bài, bay vào Đà Nẵng. Xe đưa đoàn thẳng về Phố cổ Hội An.',
+        'Trưa (11:30 – 13:30): Dùng bữa trưa với cao lầu, cơm gà Hội An và nhận phòng khách sạn 4 sao nghỉ ngơi.',
+        'Chiều (15:00 – 18:00): Đi bộ tham quan Chùa Cầu Nhật Bản, Hội quán Phúc Kiến và nhà cổ Tấn Ký.',
+        'Tối (18:30 – 21:00): Ăn tối tại nhà hàng ven sông, tự do ngắm đèn lồng và thả hoa đăng trên sông Hoài.',
+      ].join('\n'),
       bua_an: 'Trưa, tối',
       noi_luu_tru: 'Khách sạn 4 sao Hội An',
       diem_tham_quan_ids: ['p4'],
     },
     {
       ngay_thu: 2,
-      tieu_de: 'Khám phá biển đảo Cù Lao Chàm',
-      hoat_dong: 'Đi cano cao tốc ra đảo Cù Lao Chàm, tắm biển, lặn ngắm san hô và dùng bữa trưa hải sản.',
+      tieu_de: 'Cano Cù Lao Chàm – Lặn ngắm san hô',
+      hoat_dong: [
+        'Sáng (07:30 – 11:30): Ăn sáng tại khách sạn. Di chuyển ra cảng Cửa Đại lên cano cao tốc vượt biển sang đảo Cù Lao Chàm. Tham quan khu bảo tồn biển, Giếng cổ Chăm, chùa Hải Tạng và chợ hải sản Tân Hiệp.',
+        'Trưa (12:00 – 13:30): Dùng bữa trưa hải sản tươi sống ngay tại Bãi Ông (ốc vú nàng, mực một nắng, rau rừng đá lăn).',
+        'Chiều (13:30 – 16:30): Trải nghiệm tắm biển và lặn ngắm san hô tại Hòn Dài / Bãi Xếp, sau đó lên cano quay về đất liền.',
+        'Tối (18:30 – 20:30): Ăn tối tại nhà hàng Hội An và tự do dạo chợ đêm Nguyễn Hoàng.',
+      ].join('\n'),
       bua_an: 'Sáng, trưa, tối',
       noi_luu_tru: 'Khách sạn 4 sao Hội An',
       diem_tham_quan_ids: ['p5'],
@@ -882,7 +1214,10 @@ export const DN04_TEMPLATE = {
     {
       ngay_thu: 3,
       tieu_de: 'Đà Nẵng – Cầu Rồng – Hà Nội',
-      hoat_dong: 'Check-in Cầu Rồng, mua đặc sản Đà Nẵng và đáp chuyến bay về Hà Nội.',
+      hoat_dong: [
+        'Sáng (07:30 – 10:30): Dùng buffet sáng, trả phòng và di chuyển về Đà Nẵng chụp ảnh lưu niệm tại Cầu Rồng, mua đặc sản miền Trung.',
+        'Trưa (11:00 – 12:30): Xe tiễn đoàn ra sân bay Đà Nẵng đáp chuyến bay về Hà Nội. Kết thúc chương trình.',
+      ].join('\n'),
       bua_an: 'Sáng',
       noi_luu_tru: 'Không',
       diem_tham_quan_ids: ['p1'],
@@ -901,6 +1236,26 @@ export const DN04_TEMPLATE = {
       gia_nguoi_lon: 4290000,
       gia_tre_em: 3200000,
       gia_em_be: 800000,
+      so_cho_toi_da: 20,
+      so_cho_con_trong: 20,
+      trang_thai: 'MO_BAN',
+    },
+    {
+      ngay_di: '2026-12-12',
+      ngay_ve: '2026-12-14',
+      gia_nguoi_lon: 4290000,
+      gia_tre_em: 3200000,
+      gia_em_be: 800000,
+      so_cho_toi_da: 20,
+      so_cho_con_trong: 20,
+      trang_thai: 'MO_BAN',
+    },
+    {
+      ngay_di: '2026-12-19',
+      ngay_ve: '2026-12-21',
+      gia_nguoi_lon: 4490000,
+      gia_tre_em: 3350000,
+      gia_em_be: 850000,
       so_cho_toi_da: 20,
       so_cho_con_trong: 20,
       trang_thai: 'MO_BAN',

@@ -60,18 +60,20 @@ Nút biểu tượng thanh trượt tròn nhỏ ở góc dưới bên phải m�
 5. Ở mục **Sắp xếp (`S-2`)**, chọn **`Điểm đánh giá cao nhất`** → **`DN01` (3.8★)** xếp trước **`DN02` (3.0★)**.
 6. *(Demo thêm ngoại lệ `3a`)*: gõ điểm đến không có kết quả (vd: `Côn Đảo`) → hệ thống hiện trạng thái rỗng thân thiện kèm **gợi ý các tour đang mở bán**.
 
-### Kịch bản 5.2 — `UC02`: Xem chi tiết tour đa phương tiện & minh bạch
-1. Bấm vào tour **`DN01`** (mở `tour-detail.html?ma=DN01`).
+### Kịch bản 5.2 — `UC02`: Xem chi tiết tour đa phương tiện, nhiều đợt khởi hành & minh bạch
+1. Bấm vào tour **`DN01`** hoặc tour cố định **`SP01`** (mở `tour-detail.html?ma=SP01` hoặc `?ma=DN01`). Lưu ý trên thẻ tour ngoài trang chủ/trang tìm kiếm, mỗi tour cố định chỉ hiển thị **`Giá từ`**, số đợt đang mở bán và các nút ngày khởi hành ngắn gọn (`22/11`, `28/11`, `05/12`, `+2 đợt`); toàn bộ lịch khởi hành chi tiết hiển thị khi mở tour.
 2. **Thư viện ảnh/video:** lướt qua carousel ảnh (bấm vào ảnh để phóng to bằng `<dialog>` Lightbox), chuyển sang **slide Video** có phụ đề tiếng Việt.
-3. **Lịch trình & Bản đồ tọa độ:**
-   - Mở/đóng từng ngày lịch trình (`<details>` không độc quyền) hoặc bấm **`Mở rộng tất cả`**.
+3. **Tổng quan, Điểm nhấn & Lưu ý:** giới thiệu mô tả tổng quan, danh sách điểm nhấn hành trình và hộp lưu ý quan trọng trước chuyến đi.
+4. **Lịch trình & Bản đồ tọa độ:**
+   - Mở/đóng từng ngày lịch trình (`<details>` không độc quyền) — mỗi ngày trình bày rõ theo từng khung giờ **`Sáng` / `Trưa` / `Chiều` / `Tối`**. Hoặc bấm **`Mở rộng tất cả`**.
    - Bấm chip điểm tham quan (vd `Bà Nà Hills`, `Phố cổ Hội An`) → bản đồ tự **focus đến đúng tọa độ**.
    - Bấm nút **`Chế độ sơ đồ`** trên góc bản đồ để minh họa **fallback SVG dựng từ tọa độ thật (`vi_do`, `kinh_do`) khi mất mạng**.
-4. **Bảng đợt khởi hành & giá minh bạch:**
-   - Đợt **`22/11/2026 – 25/11/2026`** đang mở bán (`12/30` chỗ), giá công khai cho cả 3 đối tượng (`Người lớn 5.490.000đ`, `Trẻ em 4.120.000đ`, `Em bé 1.000.000đ`).
-   - Đợt **`29/11/2026 – 02/12/2026`** hiển thị **`Hết chỗ`** và đợt **`10/10/2026`** hiển thị **`Đã đóng`** — nút đặt bị khóa.
-5. **Khối minh bạch chi phí:** chỉ rõ bố cục 2 cột **`Dịch vụ bao gồm` (✓)** vs **`Dịch vụ không bao gồm` (✕)**, **`Phụ thu phòng đơn +1.200.000đ`** và **3 mốc chính sách hủy**.
-6. **Đánh giá xác thực (`"Đã đi tour"`):** đủ phân bố **5★ → 1★** và 4 tiêu chí trên cả 6 tour. Lọc **`5 sao`** → hiện đánh giá anh Hùng kèm **2 ảnh thực tế**; lọc **`1 sao` / `2 sao`** → hiện đánh giá chưa hài lòng kèm **Phản hồi xin lỗi & khắc phục từ LV Travel**.
+5. **Bảng đợt khởi hành & giá minh bạch (lọc theo tháng):**
+   - Dùng **tab tháng** (`Tất cả`, `Tháng 11/2026`, `Tháng 12/2026`) và hộp kiểm **`Chỉ hiện đợt còn chỗ`** để lọc lịch khởi hành.
+   - Chạm vào một dòng đợt khởi hành bất kỳ (hoặc chọn chip ngày ở thẻ giá bên phải) → giá theo 3 đối tượng, số chỗ trống và nút **`Đặt ngay đợt ...`** tự động đồng bộ.
+   - Trên **`DN01`**: đợt **`22/11/2026 – 25/11/2026`** đang mở bán (`12/30` chỗ), đợt **`29/11/2026 – 02/12/2026`** hiển thị **`Hết chỗ`**, đợt **`10/10/2026`** hiển thị **`Đã đóng`**, và các đợt tháng 12 (`06/12`, `13/12`, `20/12`) đều mở bán với mức giá riêng theo đợt.
+6. **Khối minh bạch chi phí:** chỉ rõ bố cục 2 cột **`Dịch vụ bao gồm` (✓)** vs **`Dịch vụ không bao gồm` (✕)**, **`Phụ thu`** và **3 mốc chính sách hủy**.
+7. **Đánh giá xác thực (`"Đã đi tour"`):** đủ phân bố **5★ → 1★** và 4 tiêu chí trên cả 6 tour. Lọc **`5 sao`** → hiện đánh giá anh Hùng kèm **2 ảnh thực tế**; lọc **`1 sao` / `2 sao`** → hiện đánh giá chưa hài lòng kèm **Phản hồi xin lỗi & khắc phục từ LV Travel**.
 
 ### Kịch bản 5.3 — `UC03`: Đặt tour 4 bước & Thanh toán
 1. Tại bảng đợt khởi hành của `DN01`, bấm **`Chọn đặt`** ở đợt **`22/11/2026 – 25/11/2026`**.
@@ -102,12 +104,17 @@ Nút biểu tượng thanh trượt tròn nhỏ ở góc dưới bên phải m�
    - Bấm **`Phản hồi công khai`** dưới đánh giá mới (có sẵn 3 đánh giá chưa phản hồi).
    - Thử bấm **`Ẩn đánh giá vi phạm`** trên 1 đánh giá khác → hộp thoại bắt buộc nhập **lý do ẩn**, sau khi ẩn thì điểm TB tour tự tính lại và khách thấy lý do trong `my-trips.html`.
 
-### Kịch bản 5.5 — `UC05`: Quản lý nội dung tour, thêm địa điểm mới & xem trước
+### Kịch bản 5.5 — `UC05`: Quản lý nội dung tour, thêm đợt khởi hành cho tour cố định & xem trước
 1. Đang ở vai trò **`Anh Minh (NV03)`**, mở **`Quản trị tour`** (`admin/tours.html`).
 2. Giới thiệu 4 thẻ đếm số lượng theo trạng thái (**không có biểu đồ doanh thu**).
-3. Bấm biểu tượng **Xóa (thùng rác)** trên dòng **`DN01`** → hệ thống chặn xóa vì tour đã có đơn đặt, chỉ cho phép chuyển sang **`Đã ẩn`**.
-4. Mở `tour-detail.html?ma=NT01` (tour đang ẩn) → hệ thống hiện banner ngừng kinh doanh và gợi ý các tour tương tự.
-5. Bấm **`+ Thêm tour mới`** (`admin/tour-editor.html`):
+3. **Thêm đợt khởi hành mới cho tour có sẵn (không cần tạo lại tour):**
+   - Bấm nút **`+ Thêm đợt khởi hành`** ở đầu trang (hoặc mục **`+ Thêm đợt khởi hành`** ở sidebar, hoặc nút **`+ Đợt`** ngay trên dòng **`SP01`**).
+   - Trong hộp thoại, xem danh sách các đợt hiện có của `SP01` (có nút xóa đối với đợt chưa có đơn đặt).
+   - Chọn ngày đi mới (vd **`26/12/2026`**) → ngày về tự động tính **`28/12/2026`** theo đúng thời lượng `3N2Đ` của tour; giá và số chỗ được gợi ý sẵn từ đợt gần nhất.
+   - Bấm **`Lưu đợt khởi hành`** → số đợt của `SP01` tăng ngay trên bảng và xuất hiện tức thì ở trang khách `tour-detail.html?ma=SP01`. Thử thêm trùng ngày đã có → hệ thống báo lỗi chặn trùng.
+4. Bấm biểu tượng **Xóa (thùng rác)** trên dòng **`DN01`** → hệ thống chặn xóa vì tour đã có đơn đặt, chỉ cho phép chuyển sang **`Đã ẩn`**.
+5. Mở `tour-detail.html?ma=NT01` (tour đang ẩn) → hệ thống hiện banner ngừng kinh doanh và gợi ý các tour tương tự.
+6. Bấm **`+ Thêm tour mới`** (`admin/tour-editor.html`):
    - **Thêm địa điểm & điểm tham quan mới:** bấm **`+ Thêm mới`** ngay cạnh ô chọn Điểm đến (vd: `Đà Lạt`, tỉnh `Lâm Đồng`) → ở Mục 2 bấm **`+ Thêm điểm tham quan`** (vd: `Hồ Xuân Hương`, để trống tọa độ hệ thống tự định vị) → bản đồ hành trình mini tự vẽ ngay điểm mới!
    - Thử nhập mỗi mã `DN04` rồi bấm **`Công khai tour`** → cột phải **Checklist 7 điều kiện** báo đỏ các mục thiếu và giữ tour ở trạng thái **`Nháp`**.
    - Mở nút tròn nhỏ góc dưới bên phải → bấm **`Điền nhanh mẫu tour DN04`** → toàn bộ 7/7 tiêu chí chuyển **xanh**.

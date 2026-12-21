@@ -38,6 +38,81 @@
     </div>
   </dialog>
 
+  <dialog id="add-departure-dialog" class="dialog-wide" closedby="any" aria-labelledby="add-dep-title">
+    <form id="add-departure-form" novalidate>
+      <div class="dialog-head">
+        <h1 id="add-dep-title">Thêm đợt khởi hành cho tour có sẵn</h1>
+        <button type="button" class="dialog-close" id="close-add-dep" aria-label="Đóng">
+          <span class="svg-icon" style="--icon-img: var(--icon-x); --icon-size: 1.1rem;" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div id="add-dep-error" class="banner banner-danger" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="dep-tour-select">Chọn tour cố định <span class="required-mark">*</span></label>
+          <span class="hint">Chọn một tour đã có để xem lịch hiện tại và mở thêm ngày khởi hành mới.</span>
+          <select id="dep-tour-select" name="tour_id" autofocus required></select>
+        </div>
+
+        <div id="dep-existing-wrap">
+          <p class="field-label mb-2" id="dep-existing-title">Các đợt khởi hành hiện có</p>
+          <div id="dep-existing-list" class="existing-dep-list" aria-labelledby="dep-existing-title"></div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="dep-start-date">Ngày khởi hành <span class="required-mark">*</span></label>
+            <span class="hint">Ngày về tự tính theo số ngày của tour.</span>
+            <input type="date" id="dep-start-date" name="ngay_di" required>
+          </div>
+          <div class="field">
+            <label for="dep-end-date">Ngày kết thúc <span class="required-mark">*</span></label>
+            <span class="hint">Phải từ ngày khởi hành trở đi.</span>
+            <input type="date" id="dep-end-date" name="ngay_ve" required>
+          </div>
+          <div class="field">
+            <label for="dep-max-seats">Số chỗ tối đa <span class="required-mark">*</span></label>
+            <span class="hint">Số khách nhận tối đa cho đợt này.</span>
+            <input type="number" id="dep-max-seats" name="so_cho_toi_da" min="1" value="25" required>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="dep-price-adult">Giá Người lớn (VND) <span class="required-mark">*</span></label>
+            <span class="hint">Từ 12 tuổi trở lên.</span>
+            <input type="number" id="dep-price-adult" name="gia_nguoi_lon" min="1000" step="10000" required>
+          </div>
+          <div class="field">
+            <label for="dep-price-child">Giá Trẻ em (VND) <span class="required-mark">*</span></label>
+            <span class="hint">Từ 2 đến 11 tuổi.</span>
+            <input type="number" id="dep-price-child" name="gia_tre_em" min="0" step="10000" required>
+          </div>
+          <div class="field">
+            <label for="dep-price-infant">Giá Em bé (VND) <span class="required-mark">*</span></label>
+            <span class="hint">Dưới 2 tuổi.</span>
+            <input type="number" id="dep-price-infant" name="gia_em_be" min="0" step="10000" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dep-status">Trạng thái mở bán</label>
+          <span class="hint">Đợt có ngày đi đã qua sẽ tự động chuyển sang "Đã đóng".</span>
+          <select id="dep-status" name="trang_thai">
+            <option value="MO_BAN">Mở bán</option>
+            <option value="HET_CHO">Hết chỗ</option>
+            <option value="DA_DONG">Đã đóng</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" id="cancel-add-dep">Hủy</button>
+        <button type="submit" class="btn btn-accent">Lưu đợt khởi hành</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="site-footer"></div>
 
   <script type="module" src="../js/pages/admin-tours.js"></script>
