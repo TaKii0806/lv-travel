@@ -1,0 +1,189 @@
+@layer layout {
+  body { isolation: isolate; }
+
+  /* Cảnh chung nằm sau nội dung, không tạo vùng cuộn hay nhận tương tác. */
+  .travel-scene {
+    --landscape: url("../assets/media/hl01-halong.webp");
+    --destination: url("../assets/media/pq01-phuquoc.webp");
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 14% 19%, #fff 0%, #f4fcffad 27%, transparent 65%),
+      linear-gradient(164deg, #52b3f9, #b7eaff 36%, #fff1cf 64%, #80d4da);
+  }
+
+  body:has(#trips-root) .travel-scene {
+    --landscape: url("../assets/media/sp01-sapa.webp");
+    --destination: url("../assets/media/dn03-resort.webp");
+  }
+
+  body:has(#booking-root) .travel-scene {
+    --landscape: url("../assets/media/pq01-phuquoc.webp");
+    --destination: url("../assets/media/dn04-culaocham.webp");
+  }
+
+  .travel-landscape,
+  .travel-landscape::before,
+  .travel-landscape::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  .travel-landscape {
+    top: 18%;
+    mask-image: linear-gradient(transparent, #000 42%);
+  }
+
+  .travel-landscape::before,
+  .travel-landscape::after {
+    content: "";
+    background: center 58% / cover no-repeat var(--landscape);
+  }
+
+  .travel-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(transparent 14%, #f8fcff66 40%, #ebffff0a),
+      radial-gradient(ellipse at 42% 44%, #f7fcffdc 8%, #f7fcff61 60%, transparent 90%);
+  }
+
+  body:has(.hero) .travel-scene::after {
+    background: linear-gradient(100deg, #f4fcffef 8%, #f4fcffcc 35%, #edfbff4d);
+  }
+
+  /* Đường bay nằm trong khoảng trống của từng trang, cuộn cùng tiêu đề. */
+  .travel-scene ~ main:where(:not(.admin-layout, :has(.hero)))::before,
+  .section[aria-labelledby="pillars-title"] .section-head::after,
+  .admin-sidebar::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: min(44%, 34rem);
+    aspect-ratio: 600/124;
+    background: url("../assets/media/flight.svg") center / contain no-repeat;
+  }
+
+  .travel-scene ~ main:not(.admin-layout, :has(.hero))::before {
+    z-index: -1;
+    right: max(2%, (100% - var(--container-max)) / 2);
+    top: calc(var(--header-height) + 4px);
+  }
+
+  .section[aria-labelledby="pillars-title"] .section-head { position: relative; }
+  .section[aria-labelledby="pillars-title"] .section-head::after {
+    right: 0;
+    bottom: -6px;
+    width: min(38%, 27rem);
+  }
+
+  .admin-sidebar::after {
+    width: 100%;
+    left: 0;
+    top: calc(100% + 1rem);
+  }
+
+  body:has(#preview-tour-dialog[open]) .admin-sidebar::after { display: none; }
+  body:has(#preview-tour-dialog[open]) .travel-landscape::before,
+  body:has(#preview-tour-dialog[open]) .travel-landscape::after { animation-play-state: paused; }
+
+  /* Giữ nền thoáng ở khu vực có tiêu đề và biểu mẫu. */
+  body:has(.auth-wrap) .travel-scene::after {
+    background: radial-gradient(ellipse at 50% 25%, #f5fbff 0%, #edfbff66 34%, transparent 75%);
+  }
+
+  .travel-scene ~ main.auth-wrap::before { width: clamp(8rem, (100% - 38rem) / 2, 24rem); }
+  body:has(.admin-layout) .travel-scene::after {
+    background: linear-gradient(#f5fbffcf, #eef9ff66 77%);
+  }
+
+  .travel-scene ~ .site-footer { background: linear-gradient(110deg, #081e42f7, #0a3253eb); }
+  .travel-scene ~ main .breadcrumb { color: #3e536c; }
+  .travel-scene ~ main :is(.section-head, .auth-wrap > div:first-child) { --text-secondary: #3e536c; }
+
+  @media (max-width: 959px) {
+    .admin-sidebar::after { display: none; }
+    .admin-main > .section-head {
+      background: #ffffffdb;
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .travel-scene ~ main:not(.admin-layout, :has(.hero))::before {
+      width: min(13rem, 100% - 14.5rem);
+      top: calc(var(--header-height) + 12px);
+    }
+
+    .travel-scene ~ main.auth-wrap::before {
+      width: min(44%, 11rem);
+      top: calc(var(--header-height) + 2px);
+    }
+
+    .section[aria-labelledby="pillars-title"] .section-head::after { display: none; }
+    .travel-landscape { top: 23%; }
+    .travel-scene::after { background: linear-gradient(#f2fcff33, #f2fcff80 52%, #efffff26); }
+    body:has(.hero) .travel-scene::after { background: #f4fcffc4; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .travel-landscape::before, .hero-bg {
+      animation: travel-pan 22s ease-in-out infinite alternate;
+    }
+
+    .travel-landscape::after, .hero::after {
+      animation: travel-pan 22s ease-in-out infinite alternate-reverse,
+                 travel-fade 32s ease-in-out infinite;
+      opacity: 0;
+    }
+
+    .travel-landscape::after {
+      background-image: var(--destination);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: center 55% / cover url("../assets/media/hoi-an.jpg");
+    }
+
+    .hero-sky::before, .hero-sky::after {
+      animation: balloon-float 7s ease-in-out -1s infinite alternate;
+    }
+
+    .hero-sky::after { animation-duration: 9s; animation-delay: -7s; }
+
+    @keyframes travel-pan {
+      from { transform: scale(1.02); }
+      to { transform: scale(1.135) translate(-2%, 2%); }
+    }
+
+    @keyframes travel-fade {
+      0%, 35%, 100% { opacity: 0; }
+      50%, 85% { opacity: 1; }
+    }
+
+    @keyframes balloon-float {
+      from { transform: translate(-8%, 8%) rotate(-3deg); }
+      to { transform: translate(12%, -14%) rotate(4deg); }
+    }
+  }
+
+  /* Trình duyệt có thể chạy SVG nền độc lập với tuỳ chọn chuyển động của trang. */
+  @media (prefers-reduced-motion: reduce), print, (forced-colors: active) {
+    .travel-landscape::after,
+    .travel-scene ~ main::before, .admin-sidebar::after,
+    .section[aria-labelledby="pillars-title"] .section-head::after { content: none; }
+  }
+
+  @media print, (forced-colors: active) {
+    .travel-scene, .hero-sky, .hero::after, .tour-backdrop { display: none; }
+    .hero-bg { animation: none; }
+  }
+}

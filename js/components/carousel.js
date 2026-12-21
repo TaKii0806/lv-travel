@@ -1,6 +1,17 @@
 import { el, icon, bindDialogLightDismiss } from '../utils/dom.js';
 import { assetUrl } from '../utils/format.js';
 
+// Ảnh giao diện tương ứng với ba tư liệu mặc định, giữ nguyên dữ liệu tour.
+const galleryImages = new Map([
+  ['assets/media/dn01-cover.webp', 'assets/media/cau-vang.jpg'],
+  ['assets/media/dn01-hoian.webp', 'assets/media/hoi-an.jpg'],
+  ['assets/media/dn01-caurong.webp', 'assets/media/cau-rong.jpg'],
+]);
+
+export function galleryImagePath(path) {
+  return galleryImages.get(path) ?? path;
+}
+
 let lightboxDialog = null;
 
 export function openMediaLightbox(src, caption = '') {
@@ -35,10 +46,11 @@ export function openMediaLightbox(src, caption = '') {
 }
 
 export function renderMediaCarousel(mediaList, { tourTitle = '' } = {}) {
-  const items = Array.isArray(mediaList) && mediaList.length > 0
+  const media = Array.isArray(mediaList) && mediaList.length > 0
     ? mediaList
     : [{ loai: 'ANH', duong_dan: 'assets/media/dn01-cover.webp', chu_thich: tourTitle, la_anh_bia: true }];
 
+  const items = media.map((item) => ({ ...item, duong_dan: galleryImagePath(item.duong_dan) }));
   const slides = [];
   const thumbs = [];
   const status = el('p', { className: 'visually-hidden', role: 'status', 'aria-live': 'polite' });
@@ -113,7 +125,7 @@ export function renderMediaCarousel(mediaList, { tourTitle = '' } = {}) {
     });
     const thumb = el('button', {
       type: 'button',
-      className: 'carousel-thumb',
+      className: isVideo ? 'carousel-thumb is-video' : 'carousel-thumb',
       'aria-label': `Xem mục ${idx + 1}: ${m.chu_thich || (isVideo ? 'Video tour' : 'Ảnh tour')}`,
       'aria-current': idx === 0 ? 'true' : 'false',
       onClick: () => goTo(idx),
@@ -177,13 +189,36 @@ export function renderMediaCarousel(mediaList, { tourTitle = '' } = {}) {
     ? el('div', { className: 'carousel-controls' }, [prevBtn, nextBtn])
     : null;
 
+  const videoIndex = items.findIndex((item) => item.loai === 'VIDEO');
+  const photos = items.filter((item) => item.loai !== 'VIDEO').slice(1);
+  const sidePhotos = photos.length > 1 ? [photos[0], photos.at(-1)] : photos;
+  const side = sidePhotos.length
+    ? el('div', { className: 'gallery-side' }, sidePhotos.map((photo) =>
+        el('button', {
+          type: 'button',
+          onClick: () => openMediaLightbox(photo.duong_dan, photo.chu_thich || tourTitle),
+        }, el('img', { src: assetUrl(photo.duong_dan), alt: photo.chu_thich || tourTitle })),
+      ))
+    : null;
+
   return el('section', {
     className: 'carousel',
     'aria-roledescription': 'carousel',
     'aria-label': `Thư viện ảnh và video của ${tourTitle}`,
   }, [
-    el('div', { className: 'carousel-viewport' }, [controls, track]),
+    el('div', { className: 'gallery-grid' }, [
+      el('div', { className: 'carousel-viewport' }, [controls, track]),
+      side,
+      videoIndex >= 0 && items.length > 1
+        ? el('button', { type: 'button', className: 'gallery-video', onClick: () => goTo(videoIndex) }, [
+            icon('play', '1.2rem'), 'Xem video',
+          ])
+        : null,
+    ]),
     status,
-    items.length > 1 ? el('nav', { className: 'carousel-thumbs', 'aria-label': 'Chọn ảnh hoặc video' }, thumbs) : null,
+    items.length > 1 ? el('details', { className: 'gallery-picker' }, [
+      el('summary', {}, [icon('grid', '1.2rem'), el('span', { text: 'Xem tất cả ảnh' }), el('span', { text: 'Thu gọn' })]),
+      el('nav', { className: 'carousel-thumbs', 'aria-label': 'Chọn ảnh hoặc video' }, thumbs),
+    ]) : null,
   ]);
 }

@@ -14,7 +14,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    opacity: 0.82;
+    object-position: center 56%;
   }
 
   .hero::before {
@@ -22,13 +22,38 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(105deg, rgb(8 51 57 / 0.88) 0%, rgb(8 51 57 / 0.62) 52%, rgb(8 51 57 / 0.35) 100%);
+    background: linear-gradient(95deg, #062452eb, #062755ad 55%, #17325e12 82%);
+  }
+
+  .hero-sky {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-sky::before, .hero-sky::after {
+    content: "";
+    position: absolute;
+    top: 14%;
+    right: max(10%, (100% - 65rem) / 2);
+    width: clamp(76px, 9vw, 132px);
+    aspect-ratio: 160/218;
+    background: url("../assets/media/balloon.svg") center / contain no-repeat;
+    filter: drop-shadow(0 8px 14px #30213a20);
+  }
+
+  .hero-sky::after {
+    top: 28%;
+    right: max(23%, (100% - 42rem) / 2);
+    width: clamp(36px, 3.8vw, 58px);
+    filter: hue-rotate(195deg);
+    opacity: .88;
   }
 
   .hero-inner {
     position: relative;
     z-index: 2;
-    max-inline-size: 46rem;
     display: grid;
     gap: var(--space-4);
   }
@@ -48,6 +73,7 @@
   }
 
   .hero h1 {
+    max-inline-size: min(67%, 46rem);
     color: #fff;
     font-size: var(--text-display);
     line-height: 1.15;
@@ -57,7 +83,20 @@
   .hero-lead {
     color: #e9f4f6;
     font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
-    max-inline-size: 56ch;
+    max-inline-size: min(67%, 56ch);
+  }
+
+  @media (max-width: 760px) {
+    .hero { padding-top: 6.5rem; }
+    .hero::before { background: linear-gradient(180deg, #14336226, #08284bbd 34%, #08224add); }
+    .hero-sky::before { top: 4%; right: 8%; width: 58px; }
+    .hero-sky::after { top: 10%; right: 30%; width: 27px; }
+    .hero h1, .hero-lead { max-inline-size: 100%; }
+  }
+
+  .section[aria-labelledby="featured-title"] {
+    background: linear-gradient(105deg, #ffffff7a, #e3f6ff36);
+    border-block: 1px solid #fff9;
   }
 
   .hero-search-wrap {
@@ -158,7 +197,7 @@
     flex-direction: column;
     justify-content: flex-end;
     padding: var(--space-4);
-    background: linear-gradient(transparent 35%, rgb(8 51 57 / 0.85));
+    background: linear-gradient(transparent 35%, rgb(18 31 57 / 0.85));
     color: #fff;
   }
 
@@ -173,14 +212,13 @@
 
   /* ================= TOURS SEARCH (tours.html) ================= */
   .tours-header-band {
-    background: var(--surface-card);
-    border-block-end: 1px solid var(--border-default);
+    border-block-end: 1px solid #fff9;
     padding-block: var(--space-6);
   }
 
   .tours-layout {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     padding-block: var(--space-6) var(--space-12);
     align-items: start;
@@ -226,6 +264,15 @@
     justify-content: space-between;
     gap: var(--space-3);
     margin-block-end: var(--space-4);
+    background: #fffffff0;
+    padding: .5rem .875rem;
+    border-radius: var(--radius-md);
+  }
+
+  @media (max-width: 400px) {
+    .results-toolbar { padding-inline: 10px; }
+    .results-toolbar > div { flex-wrap: wrap; min-inline-size: 0; }
+    .results-toolbar select { max-inline-size: 100%; font-size: .875rem; }
   }
 
   .chip-row {
@@ -265,19 +312,6 @@
   }
 
   /* ================= TOUR DETAIL (tour-detail.html) ================= */
-  .detail-hero-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  @media (min-width: 980px) {
-    .detail-hero-grid {
-      grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 0.85fr);
-    }
-  }
-
   .summary-card {
     background: var(--surface-card);
     border: 1px solid var(--border-default);
@@ -292,64 +326,6 @@
     .summary-card.is-sticky {
       position: sticky;
       inset-block-start: calc(var(--header-height) + var(--space-4));
-    }
-  }
-
-  .detail-price-big {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--coral-700);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.15;
-  }
-
-  .detail-subnav {
-    position: sticky;
-    inset-block-start: var(--header-height);
-    z-index: 25;
-    background: rgb(250 249 246 / 0.96);
-    backdrop-filter: blur(8px);
-    border-block: 1px solid var(--border-default);
-    margin-block: var(--space-6);
-  }
-
-  .detail-subnav-inner {
-    display: flex;
-    gap: 0.25rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .detail-subnav-inner a {
-    flex: none;
-    min-block-size: 46px;
-    padding-inline: 0.95rem;
-    display: inline-flex;
-    align-items: center;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--text-secondary);
-    text-decoration: none;
-    border-block-end: 3px solid transparent;
-    white-space: nowrap;
-  }
-
-  .detail-subnav-inner a:hover,
-  .detail-subnav-inner a.is-active {
-    color: var(--color-primary);
-    border-block-end-color: var(--color-primary);
-  }
-
-  .itinerary-map-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  @media (min-width: 960px) {
-    .itinerary-map-grid {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
     }
   }
 
@@ -405,7 +381,7 @@
   }
 
   .map-marker-pin.is-active {
-    background: var(--coral-600);
+    background: #bd4b15;
     transform: scale(1.14);
   }
 
@@ -778,6 +754,11 @@
   }
 
   /* ================= MY TRIPS (my-trips.html) ================= */
+  #trips-root > .tablist {
+    background: #ffffffed;
+    border-radius: var(--radius-md);
+  }
+
   .trip-card {
     background: var(--surface-card);
     border: 1px solid var(--border-default);

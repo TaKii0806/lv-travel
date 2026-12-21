@@ -1,6 +1,6 @@
 import { el, icon, badge, clear } from '../utils/dom.js';
 import { formatVND, formatDateVN, formatDateTimeVN, assetUrl } from '../utils/format.js';
-import { renderMediaCarousel, openMediaLightbox } from './carousel.js';
+import { galleryImagePath, renderMediaCarousel, openMediaLightbox } from './carousel.js';
 import { createRouteMap } from './route-map.js';
 
 function formatShortDM(isoDate) {
@@ -55,6 +55,16 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
 
   const root = el('div', { className: 'tour-detail-view' });
 
+  // Bản xem trước cũng dùng ảnh bìa được chọn, kể cả khi ảnh chưa đứng đầu danh sách.
+  const photos = (tour.tu_lieu || []).filter((item) => item.loai === 'ANH' && item.duong_dan);
+  const cover = photos.find((photo) => photo.la_anh_bia) || photos[0];
+  const backdrop = cover?.duong_dan || tour.tu_lieu?.find((item) => item.poster)?.poster;
+  if (backdrop) {
+    container.append(el('div', { className: 'tour-backdrop', 'aria-hidden': 'true' },
+      el('img', { src: assetUrl(galleryImagePath(backdrop)), alt: '', decoding: 'async' }),
+    ));
+  }
+
   if (preview) {
     root.append(
       el('div', { className: 'banner banner-warn mb-6', role: 'status' }, [
@@ -83,43 +93,57 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
 
   const stats = tour.review_stats || { count: 0, avg: null, distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, criteria: null };
 
-  // Header info
-  const metaRow = el('div', { className: 'flex flex-wrap items-center gap-2 mt-3' }, [
-    badge(`Mã: ${tour.ma_tour}`, 'neutral'),
-    badge(tour.loai_tour, 'info'),
-    badge(`${tour.so_ngay} ngày ${tour.so_dem} đêm`, 'neutral', 'calendar'),
-    badge(`Từ ${tour.diem_khoi_hanh}`, 'neutral', 'map'),
-    badge(tour.phuong_tien, 'neutral', tour.phuong_tien === 'Máy bay' ? 'plane' : null),
-    stats.count > 0 && stats.avg !== null
-      ? el('span', { className: 'badge badge-warn tabular-nums' }, [icon('star', '0.9em'), `${stats.avg.toFixed(1)} (${stats.count} đánh giá)`])
-      : el('span', { className: 'badge badge-neutral', text: 'Chưa có đánh giá' }),
+  const stay = tour.lich_trinh?.find((day) => day.noi_luu_tru)?.noi_luu_tru;
+  const fact = (symbol, label, value) => el('div', {}, [
+    el('dt', {}, [el('span', { className: 'fact-icon' }, icon(symbol, '1.5rem')), label]),
+    el('dd', { text: value || 'Đang cập nhật' }),
   ]);
+  const rating = stats.count > 0 && stats.avg !== null
+    ? [icon('star', '1.15rem'), el('strong', { text: stats.avg.toFixed(1).replace('.', ',') }),
+        el('span', { text: `(${stats.count} đánh giá)` })]
+    : [icon('star', '1.15rem'), 'Chưa có đánh giá'];
 
-  const headBlock = el('div', { className: 'mb-6' }, [
+  const headBlock = el('div', { className: 'tour-heading' }, [
     el('h1', { text: tour.ten || 'Chưa đặt tên tour' }),
-    metaRow,
-    tour.thoi_diem_cap_nhat
-      ? el('p', { className: 'text-xs text-muted mt-2', text: `Cập nhật lần cuối: ${formatDateTimeVN(tour.thoi_diem_cap_nhat)}` })
-      : null,
+    el('div', { className: 'tour-meta' }, [
+      el(preview ? 'span' : 'a', { className: 'tour-rating', href: preview ? null : '#reviews' }, rating),
+      el('span', {}, [icon('map', '1.12rem'), tour.diem_den?.ten || tour.loai_tour]),
+      el('span', {}, [icon('ticket', '1.12rem'), 'Mã tour ', el('strong', { text: tour.ma_tour })]),
+    ]),
+    el('dl', { className: 'tour-facts' }, [
+      fact('clock', 'Thời gian', `${tour.so_ngay} ngày ${tour.so_dem} đêm`),
+      fact('map', 'Khởi hành', tour.diem_khoi_hanh),
+      fact(tour.phuong_tien === 'Máy bay' ? 'plane' : 'ticket', 'Phương tiện', tour.phuong_tien),
+      fact('hotel', 'Lưu trú', stay?.match(/^.+?\d+\s*sao/i)?.[0] || stay),
+    ]),
   ]);
-
-  // Hero split: Carousel + Sticky Summary Card
   const carouselEl = renderMediaCarousel(tour.tu_lieu, { tourTitle: tour.ten });
-
-  const summaryPriceEl = el('div', { className: 'detail-price-big' });
-  const summarySubPriceEl = el('div', { className: 'text-xs text-muted tabular-nums mt-1' });
-  const summaryDotMetaEl = el('div', {
-    className: 'flex flex-wrap items-center justify-between gap-2 text-sm',
-    style: { 'padding-block': '0.6rem', 'border-block': '1px solid var(--border-default)' },
-  });
+  const summaryPriceEl = el('strong', { className: 'detail-price-big' });
+  const mobilePrice = el('strong', { className: 'mobile-price' });
+  const summarySubPriceEl = el('div', { className: 'summary-subprice' });
+  const summaryDotMetaEl = el('div', { className: 'summary-status' });
+  const summaryDate = el('span');
   const summaryChipsWrap = el('div', { className: 'summary-date-section' });
-  const summaryBtnWrap = el('div', {});
+  const summaryBtnWrap = el('div', { className: 'summary-action' });
+  const dateLabel = [icon('calendar', '1.25rem'), summaryDate];
+  const datePicker = openDepartures.length
+    ? el('details', { className: 'summary-dates' }, [
+        el('summary', {}, [...dateLabel, icon('chevron-down', '1.2rem')]),
+        summaryChipsWrap,
+      ])
+    : el('div', { className: 'summary-dates-static' }, dateLabel);
 
+  const displayPrice = (amount) => formatVND(amount).replace(/đ$/, ' ₫');
   const updateSummaryCard = () => {
     const dot = departures.find((d) => d.id === selectedDotId) || defaultDot;
-    summaryPriceEl.textContent = dot ? formatVND(dot.gia_nguoi_lon) : 'Đang cập nhật';
+    summaryPriceEl.textContent = dot ? displayPrice(dot.gia_nguoi_lon) : 'Đang cập nhật';
+    mobilePrice.textContent = summaryPriceEl.textContent;
+    summaryDate.textContent = dot ? `${formatDateVN(dot.ngay_di)} – ${formatDateVN(dot.ngay_ve)}` : 'Chưa có ngày đi';
     if (dot) {
-      summarySubPriceEl.textContent = `Trẻ em: ${formatVND(dot.gia_tre_em)} · Em bé: ${formatVND(dot.gia_em_be)}`;
+      summarySubPriceEl.replaceChildren(
+        el('span', {}, [el('small', { text: 'Trẻ em' }), displayPrice(dot.gia_tre_em)]),
+        el('span', {}, [el('small', { text: 'Em bé' }), displayPrice(dot.gia_em_be)]),
+      );
     } else {
       summarySubPriceEl.textContent = '';
     }
@@ -132,14 +156,9 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
         ? badge('Đã đóng', 'neutral', 'clock')
         : isFull
           ? badge('Hết chỗ', 'danger', 'x')
-          : badge(`Còn ${dot.so_cho_con_trong}/${dot.so_cho_toi_da} chỗ`, dot.so_cho_con_trong <= 5 ? 'warn' : 'ok', 'users');
-      summaryDotMetaEl.append(
-        el('span', { className: 'tabular-nums' }, [
-          'Đợt chọn: ',
-          el('strong', { text: `${formatDateVN(dot.ngay_di)}` }),
-        ]),
-        stBadge,
-      );
+          : badge(`Còn ${dot.so_cho_con_trong} chỗ`, dot.so_cho_con_trong <= 5 ? 'warn' : 'ok');
+      stBadge.title = `${dot.so_cho_con_trong}/${dot.so_cho_toi_da} chỗ`;
+      summaryDotMetaEl.append(stBadge);
       summaryDotMetaEl.hidden = false;
     } else {
       summaryDotMetaEl.hidden = true;
@@ -179,7 +198,8 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
         el('a', {
           href: `booking.html?dotId=${encodeURIComponent(dot.id)}`,
           className: 'btn btn-accent btn-lg w-full',
-          text: `Đặt ngay đợt ${formatShortDM(dot.ngay_di)}`,
+          text: 'Đặt ngay',
+          'aria-label': `Đặt ngay đợt ${formatShortDM(dot.ngay_di)}`,
         }),
       );
     } else {
@@ -194,44 +214,31 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
     }
   };
 
-  const summaryCard = el('aside', { className: `summary-card ${preview ? '' : 'is-sticky'}`, 'aria-label': 'Tóm tắt giá và đặt tour' }, [
-    el('div', {}, [
-      el('span', { className: 'text-xs text-muted', text: 'Giá trọn gói / người lớn (đã gồm thuế & phí bắt buộc)' }),
-      summaryPriceEl,
-      summarySubPriceEl,
+  const summaryCard = el('aside', {
+    id: 'tour-price', className: `summary-card ${preview ? '' : 'is-sticky'}`,
+    'aria-label': 'Tóm tắt giá và đặt tour',
+  }, [
+    el('div', { className: 'summary-heading' }, [
+      el('span', { text: 'Giá trọn gói' }), summaryDotMetaEl,
     ]),
-    summaryDotMetaEl,
-    summaryChipsWrap,
-    el('ul', { className: 'check-list', style: { 'margin-block-start': '0' } }, [
-      el('li', {}, [icon('shield', '1.1em'), 'Không phụ phí ẩn — đúng bảng giá công bố']),
-      el('li', {}, [icon('calendar', '1.1em'), 'Lịch trình chi tiết từng ngày & tọa độ bản đồ']),
-      el('li', {}, [icon('clock', '1.1em'), 'Giữ chỗ 24 giờ sau khi xác nhận đặt tour']),
-      el('li', {}, [icon('check', '1.1em'), 'Đánh giá xác thực từ khách "Đã đi tour"']),
-    ]),
+    el('div', { className: 'summary-price' }, [summaryPriceEl, ' / người lớn']),
+    el('div', { className: 'summary-label', text: 'Ngày khởi hành' }),
+    datePicker,
+    summarySubPriceEl,
     summaryBtnWrap,
+    el('div', { className: 'summary-tax' }, [icon('shield', '1.15rem'), 'Đã bao gồm thuế và phí bắt buộc']),
     !preview
       ? el('a', {
-          href: '#departures',
-          className: 'btn btn-outline btn-sm w-full',
+          href: '#departures', className: 'summary-link',
           text: departures.length > 1 ? `Xem tất cả ${departures.length} đợt khởi hành` : 'Xem bảng giá & đợt khởi hành',
         })
       : null,
   ]);
 
-  const heroGrid = el('div', { className: 'detail-hero-grid' }, [carouselEl, summaryCard]);
-
-  // Sub-nav anchors (only on full page)
-  const subnav = preview
-    ? null
-    : el('nav', { className: 'detail-subnav', 'aria-label': 'Mục lục chi tiết tour' }, [
-        el('div', { className: 'container detail-subnav-inner' }, [
-          el('a', { href: '#highlights', text: 'Tổng quan & Nổi bật' }),
-          el('a', { href: '#itinerary', text: 'Lịch trình & Bản đồ' }),
-          el('a', { href: '#departures', text: `Lịch khởi hành (${departures.length})` }),
-          el('a', { href: '#transparency', text: 'Dịch vụ & Chính sách' }),
-          el('a', { href: '#reviews', text: `Đánh giá (${stats.count})` }),
-        ]),
-      ]);
+  const mobileBar = preview ? null : el('div', { className: 'tour-mobile-bar' }, [
+    el('div', {}, [el('span', { text: 'Giá trọn gói' }), mobilePrice]),
+    el('a', { className: 'btn btn-primary', href: '#tour-price', text: 'Chọn ngày đi' }),
+  ]);
 
   // Overview, Highlights & Notes
   const highlightLines = String(tour.diem_noi_bat || '')
@@ -240,32 +247,36 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
     .filter(Boolean);
   const noteLines = Array.isArray(tour.luu_y) ? tour.luu_y.map((s) => String(s).trim()).filter(Boolean) : [];
 
-  const highlights = el('section', { id: 'highlights', className: 'section-tight' }, [
-    el('span', { className: 'section-kicker', text: 'Giới thiệu chương trình' }),
-    el('h2', { text: 'Tổng quan & Điểm nổi bật' }),
-    el('div', { className: 'card card-pad mt-3', style: { display: 'grid', gap: 'var(--space-4)' } }, [
-      tour.mo_ta_tong_quan
-        ? el('p', { className: 'prose', style: { 'line-height': '1.65' }, text: tour.mo_ta_tong_quan })
-        : null,
-      highlightLines.length > 0
-        ? el('div', {}, [
-            tour.mo_ta_tong_quan
-              ? el('h3', { className: 'text-sm font-semibold text-primary mb-2', text: 'Điểm nhấn hành trình' })
-              : null,
-            el('ul', { className: 'check-list', style: { 'margin-block-start': '0' } },
-              highlightLines.map((line) =>
-                el('li', {}, [el('span', { className: 'text-primary' }, icon('check', '1.05em')), el('span', { text: line })]),
-              ),
-            ),
-          ])
-        : el('p', { className: 'text-muted', text: 'Đang cập nhật mô tả nổi bật.' }),
+  const highlights = el('section', { id: 'highlights' }, [
+    headBlock,
+    el('h2', { text: 'Điểm nổi bật' }),
+    highlightLines.length > 0
+      ? el('ul', { className: 'check-list tour-highlights' },
+          highlightLines.map((line) =>
+            el('li', {}, [el('span', { className: 'highlight-icon' }, icon('check', '0.8rem')), el('span', { text: line })]),
+          ),
+        )
+      : el('p', { className: 'text-muted', text: 'Đang cập nhật mô tả nổi bật.' }),
+    el('details', { className: 'tour-overview' }, [
+      el('summary', {}, ['Thông tin chuyến đi', icon('chevron-down', '1rem')]),
+      el('div', { className: 'flex flex-wrap items-center gap-2' }, [
+        tour.loai_tour ? badge(tour.loai_tour, 'info') : null,
+        tour.thoi_diem_cap_nhat
+          ? el('span', { className: 'text-xs text-muted', text: `Cập nhật lần cuối: ${formatDateTimeVN(tour.thoi_diem_cap_nhat)}` })
+          : null,
+      ]),
+      tour.mo_ta_tong_quan ? el('p', { className: 'mt-3', text: tour.mo_ta_tong_quan }) : null,
+      el('ul', { className: 'check-list' }, [
+        el('li', {}, [icon('shield', '1.1em'), 'Không phụ phí ẩn — đúng bảng giá công bố']),
+        el('li', {}, [icon('calendar', '1.1em'), 'Lịch trình chi tiết từng ngày & tọa độ bản đồ']),
+        el('li', {}, [icon('clock', '1.1em'), 'Giữ chỗ 24 giờ sau khi xác nhận đặt tour']),
+        el('li', {}, [icon('check', '1.1em'), 'Đánh giá xác thực từ khách "Đã đi tour"']),
+      ]),
     ]),
     noteLines.length > 0
-      ? el('div', { className: 'tour-notes-card mt-4' }, [
-          el('h3', { className: 'text-sm font-semibold flex items-center gap-2', text: 'Lưu ý quan trọng trước chuyến đi' }),
-          el('ul', { className: 'tour-notes-list' },
-            noteLines.map((line) => el('li', { text: line })),
-          ),
+      ? el('details', { className: 'tour-overview' }, [
+          el('summary', {}, ['Lưu ý quan trọng trước chuyến đi', icon('chevron-down', '1rem')]),
+          el('ul', { className: 'tour-notes-list' }, noteLines.map((line) => el('li', { text: line }))),
         ])
       : null,
   ]);
@@ -335,10 +346,7 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
 
   const itinerarySection = el('section', { id: 'itinerary', className: 'section-tight' }, [
     el('div', { className: 'section-head' }, [
-      el('div', {}, [
-        el('span', { className: 'section-kicker', text: 'Hành trình chi tiết' }),
-        el('h2', { text: 'Lịch trình chi tiết & Bản đồ hành trình' }),
-      ]),
+      el('h2', { text: 'Lịch trình chi tiết' }),
       (tour.lich_trinh || []).length > 0 ? toggleAllBtn : null,
     ]),
     el('div', { className: 'itinerary-map-grid' }, [accordion, routeMap.element]),
@@ -516,8 +524,7 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
   drawDepartureRows();
 
   const departuresSection = el('section', { id: 'departures', className: 'section-tight' }, [
-    el('span', { className: 'section-kicker', text: 'Minh bạch chi phí' }),
-    el('h2', { text: 'Bảng giá trọn gói & Các đợt khởi hành' }),
+    el('h2', { text: 'Giá tour và lịch khởi hành' }),
     el('p', { className: 'text-sm text-muted mt-2 mb-4', text: 'Giá đã gồm thuế và phí bắt buộc theo từng đối tượng (Người lớn từ 12 tuổi, Trẻ em 2–11 tuổi, Em bé dưới 2 tuổi). Chạm vào một dòng để xem nhanh ở thẻ tóm tắt giá.' }),
     departureControls,
     el('div', { tabindex: '0', role: 'region', 'aria-labelledby': 'dep-table-cap', className: 'table-wrapper' }, [
@@ -541,8 +548,7 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
 
   // Transparency: Included / Excluded / Surcharges / Cancellation policy
   const transparencySection = el('section', { id: 'transparency', className: 'section-tight' }, [
-    el('span', { className: 'section-kicker', text: 'Không chi phí ẩn' }),
-    el('h2', { text: 'Dịch vụ bao gồm, phụ thu & chính sách hủy' }),
+    el('h2', { text: 'Dịch vụ và chính sách hủy' }),
     el('div', { className: 'inclusion-grid mt-4' }, [
       el('div', { className: 'inclusion-card included' }, [
         el('h3', { className: 'flex items-center gap-2 text-ok' }, [icon('check', '1.1em'), 'Dịch vụ bao gồm']),
@@ -658,8 +664,7 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
   };
 
   reviewsSection.append(
-    el('span', { className: 'section-kicker', text: 'Đánh giá đã xác thực' }),
-    el('h2', { text: 'Nhận xét từ khách đã đi tour' }),
+    el('h2', { text: 'Đánh giá của khách hàng' }),
   );
 
   if (stats.count === 0) {
@@ -697,7 +702,7 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
     reviewsSection.append(
       el('div', { className: 'review-overview mt-4' }, [
         el('div', { className: 'review-score-box' }, [
-          el('strong', { className: 'review-score-big', text: stats.avg.toFixed(1) }),
+          el('strong', { className: 'review-score-big', text: stats.avg.toFixed(1).replace('.', ',') }),
           el('span', { className: 'text-xs font-semibold', text: `Trên 5.0 · ${stats.count} đánh giá` }),
           el('span', { className: 'text-xs text-muted', text: 'Tính trên toàn bộ đánh giá công khai' }),
         ]),
@@ -737,7 +742,10 @@ export function renderTourDetailView(container, tour, { preview = false, selecte
     drawReviewList();
   }
 
-  const nodes = [headBlock, heroGrid, subnav, highlights, itinerarySection, departuresSection, transparencySection, reviewsSection].filter(Boolean);
-  root.append(...nodes);
+  const main = el('div', { className: 'tour-contents' }, [
+    highlights, itinerarySection, departuresSection, transparencySection, reviewsSection,
+  ]);
+  root.append(carouselEl, el('div', { className: 'detail-columns' }, [main, summaryCard]));
+  if (mobileBar) root.append(mobileBar);
   container.appendChild(root);
 }

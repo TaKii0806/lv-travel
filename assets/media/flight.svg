@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 124">
+  <style>
+    .plane {
+      offset-path: path("M30 84C127 8 182 123 290 76S456 18 568 41");
+      offset-distance: 83%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .plane { animation: fly 20s -15s linear infinite; }
+      @keyframes fly {
+        0% { offset-distance: 0%; opacity: 0; }
+        6%, 93% { opacity: 1; }
+        100% { offset-distance: 100%; opacity: 0; }
+      }
+    }
+  </style>
+  <circle cx="30" cy="84" r="9" fill="#fff" stroke="#438bdf" stroke-width="2"/>
+  <circle cx="30" cy="84" r="4" fill="#105de1"/>
+  <path d="M30 84C127 8 182 123 290 76S456 18 568 41" fill="none"
+        stroke="#317bcc" stroke-linecap="round" stroke-dasharray="5 8" stroke-width="2.4" opacity=".66"/>
+  <g class="plane">
+    <path d="M-14-3-23-12h-4l4 11v2l-4 11h4l9-9H19Q31 0 19-3Z" fill="#0746b3" stroke="white" stroke-width="3"/>
+    <path d="M10 0-9-26h-5l8 26-8 26h5Z" fill="#105de1" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-14-3-23-12h-4l4 11v2l-4 11h4l9-9H19Q31 0 19-3Z" fill="#105de1"/>
+    <path d="M-14 0H24Q23 3 18 3h-32Z" fill="#0946b8"/>
+    <path d="M-9-26h-5l1 4h7ZM-9 26h-5l1-4h7Z" fill="#ff9c22"/>
+  </g>
+</svg>

@@ -54,7 +54,6 @@
     line-height: 1.55;
     color: var(--text-primary);
     background-color: var(--surface-page);
-    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
   }
 

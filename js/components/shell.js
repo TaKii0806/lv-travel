@@ -56,12 +56,9 @@ function buildHeader(prefix) {
   const session = getSession();
   const pendingReviews = getPendingReviewCount();
 
-  const logo = el('a', { href: `${prefix}index.html`, className: 'site-logo' }, [
-    el('span', { className: 'site-logo-mark', 'aria-hidden': 'true', text: 'LV' }),
-    el('span', {}, [
-      'LV Travel',
-      el('small', { text: 'Du lịch minh bạch' }),
-    ]),
+  const logo = el('a', { href: `${prefix}index.html`, className: 'site-logo', title: 'LV Travel · Du lịch minh bạch' }, [
+    el('span', { className: 'site-logo-mark', 'aria-hidden': 'true' }),
+    el('span', {}, ['LV ', el('strong', { text: 'Travel' })]),
   ]);
 
   const now = getAppNow();
@@ -156,6 +153,25 @@ function buildHeader(prefix) {
   const nav = el('nav', { className: 'site-nav', 'aria-label': 'Điều hướng chính' }, [menuBtn, menuList]);
   const inner = el('div', { className: 'header-inner' }, [headerLeft, nav]);
   const header = el('header', { className: 'site-header' }, [inner]);
+
+  // Trên trang chi tiết, dành hàng chính cho các mục của tour.
+  if (isCurrent('tour-detail.html')) {
+    const sections = [
+      ['highlights', 'Tổng quan'],
+      ['itinerary', 'Lịch trình'],
+      ['departures', 'Giá tour'],
+      ['transparency', 'Dịch vụ'],
+      ['reviews', 'Đánh giá'],
+    ];
+    inner.insertBefore(el('nav', { className: 'detail-subnav', 'aria-label': 'Mục lục chi tiết tour' },
+      sections.map(([id, text]) => el('a', { href: `#${id}`, text })),
+    ), nav);
+    menuList.prepend(el('li', {}, clockPill));
+    nav.prepend(el('a', { className: 'detail-search', href: `${prefix}tours.html`, 'aria-label': 'Tìm tour' }, [
+      icon('search', '1.2rem'), el('span', { text: 'Tìm tour' }),
+    ]));
+    return header;
+  }
 
   // Modern Web Guidance `navbar`: measure inline fit via ResizeObserver
   let lastHeaderWidth = 0;
@@ -487,6 +503,12 @@ export function renderAdminSidebar(container, activeKey) {
 export function mountShell() {
   const prefix = resolveRootPrefix();
   const skip = el('a', { href: '#main-content', className: 'skip-link', text: 'Chuyển tới nội dung chính' });
+
+  if (!document.body.classList.contains('tour-page') && !document.querySelector('.travel-scene')) {
+    document.body.prepend(el('div', { className: 'travel-scene', 'aria-hidden': 'true' },
+      el('div', { className: 'travel-landscape' }),
+    ));
+  }
 
   const headerSlot = document.getElementById('site-header');
   if (headerSlot) {
